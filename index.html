@@ -1,0 +1,3931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090D16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NeuroScan" />
+  <title>NeuroScan • Visual Rehabilitation PWA</title>
+  <link id="apple-touch-icon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <link id="favicon-icon" rel="icon" type="image/png" href="" />
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <style>
+    :root {
+      --bg-base: #090D16;
+      --bg-card: #0F172A;
+      --bg-card-hover: #162036;
+      --bg-elevated: #1E293B;
+      --border: #1E293B;
+      --border-bright: #334155;
+      --text-main: #F8FAFC;
+      --text-muted: #94A3B8;
+      --cyan: #38BDF8;
+      --cyan-dim: rgba(56, 189, 248, 0.14);
+      --amber: #F59E0B;
+      --amber-dim: rgba(245, 158, 11, 0.15);
+      --emerald: #10B981;
+      --emerald-dim: rgba(16, 185, 129, 0.15);
+      --rose: #F43F5E;
+      --rose-dim: rgba(244, 63, 94, 0.15);
+      --magenta: #E879F9;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100vw;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    body {
+      padding-left: var(--safe-left);
+      padding-right: var(--safe-right);
+      padding-bottom: max(32px, calc(24px + var(--safe-bottom)));
+    }
+
+    /* Sticky Top Navigation (Dynamic Island / Notch Safe) */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 22, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: max(12px, var(--safe-top)) 14px 10px;
+    }
+
+    .header-inner {
+      max-width: 980px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      min-height: 44px;
+      touch-action: manipulation;
+    }
+
+    .brand-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38BDF8, #0284C7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.32);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      touch-action: manipulation;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .nav-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .nav-btn.active {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    /* Thumb-Reachable Bottom iOS Tab Bar on Mobile */
+    .ios-tab-bar {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding-bottom: calc(86px + var(--safe-bottom));
+      }
+      .desktop-nav-tab {
+        display: none !important;
+      }
+      .ios-tab-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 45;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+        background: rgba(9, 13, 22, 0.96);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-top: 1px solid var(--border-bright);
+        padding: 8px calc(12px + var(--safe-right)) max(10px, var(--safe-bottom)) calc(12px + var(--safe-left));
+      }
+      .ios-tab-btn {
+        min-height: 46px;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--text-muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .ios-tab-btn .tab-ico {
+        font-size: 17px;
+        line-height: 1;
+      }
+      .ios-tab-btn.active {
+        background: var(--cyan-dim);
+        color: var(--cyan);
+      }
+    }
+
+    .btn-primary {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #38BDF8, #0284C7);
+      color: #04101D;
+      font-size: 13px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.25);
+    }
+
+    .btn-secondary {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-bright);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-danger {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      background: var(--rose-dim);
+      color: #FDA4AF;
+      border: 1px solid rgba(244, 63, 94, 0.45);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Main Container & Views */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 14px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    /* Today's Therapy Plan Banner */
+    .plan-banner {
+      background: linear-gradient(145deg, #0F172A, #0B1222);
+      border: 1px solid var(--border-bright);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .plan-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .clock-pill {
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      color: var(--amber);
+      background: var(--amber-dim);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      background: var(--bg-base);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-bright);
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--emerald));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Exercise Cards Grid */
+    .exercises-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 12px;
+    }
+
+    .ex-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .ex-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+
+    .ex-card:active {
+      transform: scale(0.985);
+    }
+
+    .ex-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .ex-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+    }
+
+    .due-now {
+      background: var(--amber-dim);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+    }
+
+    .due-soon {
+      background: var(--cyan-dim);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+    }
+
+    .due-done {
+      background: var(--emerald-dim);
+      color: #6EE7B7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .ex-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 3px 0;
+    }
+
+    .ex-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.42;
+    }
+
+    .ex-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Exercise Workspace Shell */
+    .workspace-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 15px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 15px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 600;
+      flex: 1 1 auto;
+      min-width: 145px;
+    }
+
+    select {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--border-bright);
+      border-radius: 10px;
+      padding: 8px 10px;
+      /* 16px prevents iOS Safari automatic viewport zoom on focus */
+      font-size: 16px;
+      font-weight: 600;
+      min-height: 44px;
+      width: 100%;
+      touch-action: manipulation;
+    }
+
+    .hud-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 13px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .arena {
+      position: relative;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 340px;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .arena-no-scroll {
+      touch-action: none;
+    }
+
+    /* Edge Anchor Cue Bar */
+    .edge-anchor {
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      width: 9px;
+      border-radius: 999px;
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .edge-anchor.left { left: 6px; }
+    .edge-anchor.right { right: 6px; }
+    .edge-anchor.amber { background: var(--amber); box-shadow: 0 0 14px var(--amber); }
+    .edge-anchor.cyan { background: var(--cyan); box-shadow: 0 0 14px var(--cyan); }
+    .edge-anchor.emerald { background: var(--emerald); box-shadow: 0 0 14px var(--emerald); }
+    .edge-anchor.magenta { background: var(--magenta); box-shadow: 0 0 14px var(--magenta); }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    .flashing {
+      animation: pulseGlow 1.05s infinite ease-in-out;
+    }
+
+    /* 01 Cancellation Matrix */
+    .cancel-grid {
+      display: grid;
+      gap: 5px;
+      width: 100%;
+    }
+
+    .cancel-cell {
+      aspect-ratio: 1 / 1;
+      min-height: 44px;
+      min-width: 34px;
+      padding: 0;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      color: var(--text-main);
+      font-size: 17px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cancel-cell.found {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: #6EE7B7;
+    }
+
+    .cancel-cell.wrong {
+      background: var(--rose-dim);
+      border-color: var(--rose);
+    }
+
+    .cancel-cell.hint-next {
+      border-color: var(--amber);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.45);
+    }
+
+    .scatter-field {
+      position: relative;
+      width: 100%;
+      height: 340px;
+      background: var(--bg-base);
+      border-radius: 12px;
+      border: 1px solid var(--border-bright);
+      touch-action: none;
+    }
+
+    .scatter-item {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      color: var(--text-main);
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scatter-item.found {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: #6EE7B7;
+    }
+
+    .scatter-item.hint-next {
+      border-color: var(--amber);
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+    }
+
+    /* 03 Anchored Reading */
+    .reading-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px;
+      border-radius: 12px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-bright);
+      margin-bottom: 8px;
+    }
+
+    .reading-row.reverse {
+      flex-direction: row-reverse;
+    }
+
+    .anchor-btn {
+      min-width: 78px;
+      min-height: 44px;
+      border-radius: 10px;
+      background: var(--amber);
+      color: #090D16;
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    .anchor-btn.unlocked {
+      background: var(--emerald-dim);
+      color: #6EE7B7;
+      border: 1px solid var(--emerald);
+    }
+
+    .word-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .word-chip {
+      min-height: 44px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .word-chip.locked {
+      opacity: 0.36;
+    }
+
+    .word-chip.found {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: #6EE7B7;
+    }
+
+    /* 05 Trail Making */
+    .trail-node {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 2px solid var(--cyan);
+      color: var(--text-main);
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3;
+    }
+
+    .trail-node.done {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+      color: #6EE7B7;
+    }
+
+    /* 06 MOT Orbs */
+    .mot-orb {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      margin-left: -22px;
+      margin-top: -22px;
+      border-radius: 50%;
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .mot-orb.highlight {
+      background: var(--cyan-dim);
+      border-color: var(--cyan);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.6);
+    }
+
+    .mot-orb.picked-ok {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+    }
+
+    .mot-orb.picked-bad {
+      background: var(--rose-dim);
+      border-color: var(--rose);
+    }
+
+    /* 07 Spatial Memory Matrix */
+    .mem-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      max-width: 340px;
+      margin: 12px auto;
+    }
+
+    .mem-tile {
+      aspect-ratio: 1 / 1;
+      min-height: 62px;
+      border-radius: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+    }
+
+    .mem-tile.lit {
+      background: var(--cyan);
+      border-color: #BAE6FD;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+    }
+
+    .mem-tile.correct {
+      background: var(--emerald);
+      border-color: #A7F3D0;
+    }
+
+    .mem-tile.wrong {
+      background: var(--rose);
+      border-color: #FECDD3;
+    }
+
+    /* 10 Mental Rotation */
+    .rot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .rot-card {
+      background: var(--bg-elevated);
+      border: 2px solid var(--border-bright);
+      border-radius: 13px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 104px;
+    }
+
+    .rot-card.correct {
+      border-color: var(--emerald);
+      background: var(--emerald-dim);
+    }
+
+    .rot-card.wrong {
+      border-color: var(--rose);
+      background: var(--rose-dim);
+    }
+
+    /* 12 Spot the Difference */
+    .spot-split {
+      display: grid;
+      grid-template-columns: 1fr 4px 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .spot-divider {
+      height: 100%;
+      min-height: 220px;
+      background: linear-gradient(180deg, transparent, var(--cyan), transparent);
+      border-radius: 999px;
+    }
+
+    .spot-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .spot-cell {
+      aspect-ratio: 1 / 1;
+      min-height: 46px;
+      min-width: 44px;
+      border-radius: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-bright);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .spot-cell.found {
+      background: var(--emerald-dim);
+      border-color: var(--emerald);
+    }
+
+    /* Clinical Analysis Dashboard */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 14px;
+      padding: 13px;
+    }
+
+    .kpi-val {
+      font-size: 21px;
+      font-weight: 900;
+      margin-top: 4px;
+    }
+
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 14px;
+    }
+
+    .quad-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .quad-box {
+      border-radius: 12px;
+      padding: 13px;
+      border: 1px solid var(--border-bright);
+      background: var(--bg-base);
+    }
+
+    .quad-good {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.1);
+    }
+
+    .quad-warn {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .quad-low {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: rgba(244, 63, 94, 0.1);
+    }
+
+    .insight-callout {
+      margin-top: 10px;
+      padding: 11px 12px;
+      border-radius: 11px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-bright);
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+
+    .insight-callout strong {
+      color: var(--text-main);
+    }
+
+    .split-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .trend-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 110px;
+      padding: 10px 6px 4px;
+      background: var(--bg-base);
+      border: 1px solid var(--border-bright);
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    .trend-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .trend-bar {
+      width: 100%;
+      max-width: 26px;
+      border-radius: 6px 6px 2px 2px;
+      min-height: 6px;
+      transition: height 0.3s ease;
+    }
+
+    .trend-tag {
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    /* Modals & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 7, 18, 0.84);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 480px;
+      max-height: 85vh;
+      overflow-y: auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-bright);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(82px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1px solid var(--cyan);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 640px) {
+      .exercises-grid, .split-2col {
+        grid-template-columns: 1fr;
+      }
+      .spot-split {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .spot-divider {
+        min-height: 4px;
+        height: 4px;
+        width: 100%;
+        background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      }
+      .spot-cell {
+        min-height: 54px;
+        font-size: 23px;
+      }
+      .mem-grid {
+        max-width: 100%;
+        gap: 8px;
+      }
+      .mem-tile {
+        min-height: 68px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .container {
+        padding: 10px 10px;
+      }
+      .cancel-cell {
+        font-size: 15px;
+        border-radius: 8px;
+      }
+      .anchor-btn {
+        min-width: 68px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Top Navigation -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" onclick="app.navigate('home')">
+        <div class="brand-badge">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#04101D" stroke-width="2.5" stroke-linecap="round">
+            <circle cx="12" cy="12" r="9"></circle>
+            <circle cx="12" cy="12" r="3" fill="#04101D"></circle>
+            <line x1="12" y1="2" x2="12" y2="5"></line>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+            <line x1="2" y1="12" x2="5" y2="12"></line>
+            <line x1="19" y1="12" x2="22" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">NeuroScan</div>
+          <div class="brand-sub">Visual Rehabilitation • AEST/AEDT</div>
+        </div>
+      </div>
+
+      <nav class="nav-actions">
+        <button id="btn-sound" class="nav-btn" onclick="app.toggleSound()">🔊 Sound</button>
+        <button id="nav-home" class="nav-btn desktop-nav-tab active" onclick="app.navigate('home')">Exercises</button>
+        <button id="nav-analysis" class="nav-btn desktop-nav-tab" onclick="app.navigate('analysis')">📊 Analysis</button>
+        <button id="nav-install" class="nav-btn desktop-nav-tab" onclick="app.navigate('install')">📲 Install</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Thumb-Reachable Bottom iOS Tab Bar -->
+  <nav class="ios-tab-bar" aria-label="iPhone Navigation">
+    <button id="tab-home" class="ios-tab-btn active" onclick="app.navigate('home')">
+      <span class="tab-ico">🎯</span>
+      <span>Exercises</span>
+    </button>
+    <button id="tab-analysis" class="ios-tab-btn" onclick="app.navigate('analysis')">
+      <span class="tab-ico">📊</span>
+      <span>Analysis</span>
+    </button>
+    <button id="tab-install" class="ios-tab-btn" onclick="app.navigate('install')">
+      <span class="tab-ico">📲</span>
+      <span>iPhone Setup</span>
+    </button>
+  </nav>
+
+  <main class="container">
+    <!-- ==================== VIEW: HOME ==================== -->
+    <section id="view-home" class="view active">
+      <div class="plan-banner">
+        <div class="plan-top">
+          <div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+              <span class="section-label" style="color:var(--cyan);">Today's Therapy Plan</span>
+              <span id="sydney-clock-badge" class="clock-pill">--:-- AEST • Reset in --h --m</span>
+            </div>
+            <div id="plan-summary-text" style="font-size:16px; font-weight:800; margin-top:6px;">
+              0 of 12 exercises completed today
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button class="btn-secondary" onclick="app.openCadenceModal()">⚙️ Schedule</button>
+            <button id="btn-start-next-due" class="btn-primary" onclick="app.startNextDue()">Start Next Due →</button>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="plan-progress-fill" class="progress-fill" style="width:0%;"></div>
+        </div>
+
+        <div id="plan-sub-status" style="font-size:12px; color:var(--text-muted); font-family:ui-monospace, SFMono-Regular, Menlo, monospace;">
+          Daily reset anchored to 12:00 AM Sydney (AEST/AEDT).
+        </div>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+        <span class="section-label">12 Clinical Visual Therapy Modules</span>
+        <button class="btn-secondary" style="min-height:38px; padding:6px 11px;" onclick="app.navigate('analysis')">Full Analysis →</button>
+      </div>
+
+      <div id="exercises-grid" class="exercises-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW: CLINICAL ANALYSIS ==================== -->
+    <section id="view-analysis" class="view">
+      <div class="workspace-header">
+        <div>
+          <div class="section-label" style="color:var(--cyan);">Neuro-Rehabilitation Telemetry</div>
+          <h2 style="margin:3px 0 0; font-size:18px;">Clinical Visual Analysis</h2>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button id="btn-reset-stats" class="btn-danger" onclick="app.handleResetClick()">Reset Analytics</button>
+          <button class="btn-primary" onclick="app.copyClinicalReport()">📋 Copy Clinical Report</button>
+        </div>
+      </div>
+
+      <!-- Top Summary KPIs -->
+      <div id="analysis-kpis" class="kpi-grid"></div>
+
+      <!-- 2x2 Visual Field Quadrant Heatmap -->
+      <div class="panel-card">
+        <div class="section-label">2×2 Visual Field Quadrant Heatmap</div>
+        <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Spatial detection accuracy &amp; mean response speed across upper/lower hemifields</div>
+        <div id="quadrant-heatmap" class="quad-grid"></div>
+        <div id="clinical-insight-box" class="insight-callout"></div>
+      </div>
+
+      <!-- 5-Domain Visual Skill Profile -->
+      <div class="panel-card">
+        <div class="section-label">5-Domain Visual Skill Profile</div>
+        <div style="font-size:12px; color:var(--text-muted); margin:2px 0 10px;">Functional grouping across scanning, oculomotor control, divided attention, form constancy, and memory/ADL</div>
+        <div id="domain-profile-list" style="display:grid; gap:10px;"></div>
+      </div>
+
+      <!-- Omission vs Commission Errors & Search Initiation Strategy -->
+      <div class="split-2col">
+        <div class="panel-card">
+          <div class="section-label">Omission vs. Commission Errors</div>
+          <div style="font-size:12px; color:var(--text-muted); margin:2px 0 10px;">Missed targets (field cut/neglect) vs. distractor taps (crowding/impulsivity)</div>
+          <div id="error-split-box"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-label">Search Initiation &amp; Scan Bias</div>
+          <div style="font-size:12px; color:var(--text-muted); margin:2px 0 10px;">Which quadrant you tap first when starting a visual search</div>
+          <div id="first-tap-box"></div>
+        </div>
+      </div>
+
+      <!-- Visual Fatigue Drift & Grid-to-Scatter Transfer Gap -->
+      <div class="split-2col">
+        <div class="panel-card">
+          <div class="section-label">Intra-Session Visual Fatigue Drift</div>
+          <div style="font-size:12px; color:var(--text-muted); margin:2px 0 10px;">1st-Half vs. 2nd-Half accuracy &amp; reaction speed stability</div>
+          <div id="fatigue-drift-box"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="section-label">Structured Grid vs. Unstructured Search</div>
+          <div style="font-size:12px; color:var(--text-muted); margin:2px 0 10px;">Real-world transfer gap between neat grids and cluttered layouts</div>
+          <div id="transfer-gap-box"></div>
+        </div>
+      </div>
+
+      <!-- Left vs Right Hemifield Symmetry -->
+      <div class="panel-card">
+        <div class="section-label" style="margin-bottom:10px;">Left vs. Right Hemifield &amp; Midline Symmetry</div>
+        <div id="hemifield-bars"></div>
+      </div>
+
+      <!-- Longitudinal Trend & Anchor Cue Dependency -->
+      <div class="panel-card">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:6px;">
+          <div>
+            <div class="section-label">Multi-Session Progress &amp; Anchor Cue Dependency</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Recent session accuracy with Edge Anchor Cue status (<span style="color:var(--amber);">CUE</span> vs <span style="color:var(--cyan);">FREE</span>)</div>
+          </div>
+        </div>
+        <div id="trend-chart-box"></div>
+      </div>
+
+      <!-- 12-Exercise Performance & Schedule Status -->
+      <div class="panel-card">
+        <div class="section-label" style="margin-bottom:10px;">12-Exercise Performance &amp; AEST/AEDT Schedule Status</div>
+        <div id="exercise-breakdown-list" style="display:grid; gap:8px;"></div>
+      </div>
+
+      <!-- Recent Session Log -->
+      <div class="panel-card">
+        <div class="section-label" style="margin-bottom:10px;">Recent Session Log</div>
+        <div id="recent-history-list" style="display:grid; gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: INSTALL GUIDE ==================== -->
+    <section id="view-install" class="view">
+      <div class="workspace-header">
+        <div>
+          <div class="section-label" style="color:var(--cyan);">GitHub Pages &amp; iOS Safari PWA</div>
+          <h2 style="margin:3px 0 0; font-size:18px;">Add NeuroScan to iPhone Home Screen</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+
+      <div class="panel-card">
+        <div class="section-label" style="color:var(--amber); margin-bottom:8px;">Step 1 • Host on GitHub Pages</div>
+        <p style="font-size:13px; color:var(--text-muted); line-height:1.55; margin-top:0;">
+          Create a repository on GitHub (for example, <code style="color:var(--cyan);">neuroscan-therapy</code>), upload this single <strong style="color:var(--text-main);">index.html</strong> file to the root branch, and open <strong style="color:var(--text-main);">Settings → Pages → Deploy from branch</strong>. GitHub will provide a secure HTTPS URL.
+        </p>
+
+        <div class="section-label" style="color:var(--cyan); margin:16px 0 8px;">Step 2 • Add to Home Screen via iPhone Safari</div>
+        <ol style="font-size:13px; color:var(--text-muted); line-height:1.65; padding-left:18px; margin:0 0 14px;">
+          <li>Open your GitHub Pages URL in <strong style="color:var(--text-main);">Safari</strong> on your iPhone (must be Safari, not Chrome or in-app browsers).</li>
+          <li>Tap the <strong style="color:var(--cyan);">Share</strong> button (<code style="color:var(--text-main);">[↑]</code>) in the bottom toolbar.</li>
+          <li>Scroll down and tap <strong style="color:var(--text-main);">Add to Home Screen</strong>, then confirm the name <strong style="color:var(--text-main);">NeuroScan</strong>.</li>
+          <li>Launch NeuroScan from your Home Screen for full-screen standalone obsidian dark mode, custom PNG radar icon, and persistent local progress tracking.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ==================== 01: CANCELLATION MATRIX ==================== -->
+    <section id="view-cancel" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">01 • Visual Scanning</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Cancellation Matrix</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">Layout:
+          <select id="cancel-layout" onchange="cancelGame.init()">
+            <option value="grid-6x7">Grid (6×7)</option>
+            <option value="grid-4x5">Grid (4×5)</option>
+            <option value="grid-8x9">Grid (8×9)</option>
+            <option value="scatter">Random Scatter</option>
+          </select>
+        </div>
+        <div class="control-group">Mode:
+          <select id="cancel-mode" onchange="cancelGame.init()">
+            <option value="test">Test (Free Scan)</option>
+            <option value="practice">Practice (L→R Order)</option>
+          </select>
+        </div>
+        <div class="control-group">Stimuli:
+          <select id="cancel-pool" onchange="cancelGame.init()">
+            <option value="letters">Letters (E vs F/L/T)</option>
+            <option value="bdpq">Mirror Letters (b/d/p/q)</option>
+            <option value="numbers">Numbers (3 vs 8/6/9)</option>
+            <option value="bells">Bells &amp; Shapes (🔔/★)</option>
+            <option value="mixed">Mixed (A/7/★)</option>
+          </select>
+        </div>
+        <div class="control-group">Targets:
+          <select id="cancel-targets" onchange="cancelGame.init()">
+            <option value="1">1 Target</option>
+            <option value="2">2 Targets</option>
+          </select>
+        </div>
+        <div class="control-group">Edge Anchor:
+          <select id="cancel-anchor" onchange="cancelGame.updateAnchor()">
+            <option value="left-flash-amber">Left Flashing (Amber)</option>
+            <option value="left-solid-cyan">Left Solid (Cyan)</option>
+            <option value="left-flash-emerald">Left Flashing (Emerald)</option>
+            <option value="right-flash-amber">Right Flashing (Amber)</option>
+            <option value="right-solid-magenta">Right Solid (Magenta)</option>
+            <option value="off">Off</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="cancelGame.init()">Restart</button>
+      </div>
+      <div class="hud-strip">
+        <span id="cancel-target-prompt">Find all: E</span>
+        <span id="cancel-progress">Found: 0 / 0</span>
+        <span id="cancel-errors" style="color:var(--rose);">Errors: 0</span>
+      </div>
+      <div class="arena" id="cancel-arena">
+        <div id="cancel-anchor-bar" class="edge-anchor left amber flashing"></div>
+        <div id="cancel-board"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 02: SACCADES & SMOOTH PURSUIT ==================== -->
+    <section id="view-saccades" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">02 • Oculomotor Control</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Saccades &amp; Smooth Pursuit</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">Mode:
+          <select id="saccade-mode" onchange="saccadeGame.start()">
+            <option value="jumps">Saccadic Jumps (12 Trials)</option>
+            <option value="horizontal">Smooth Pursuit: Horizontal Sweep</option>
+            <option value="figure8">Smooth Pursuit: Figure-8</option>
+            <option value="perimeter">Smooth Pursuit: Perimeter</option>
+          </select>
+        </div>
+        <div class="control-group">Speed:
+          <select id="saccade-speed" onchange="saccadeGame.start()">
+            <option value="1">Medium</option>
+            <option value="0.65">Slow</option>
+            <option value="1.45">Fast</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="saccadeGame.start()">Start Session</button>
+      </div>
+      <div class="hud-strip">
+        <span id="saccade-status">Tap the glowing target as soon as it jumps!</span>
+        <span id="saccade-counter">Trial: 0 / 12</span>
+      </div>
+      <div class="arena arena-no-scroll" style="padding:0; height:340px;">
+        <canvas id="saccade-canvas" style="width:100%; height:100%; display:block; touch-action:none;"></canvas>
+      </div>
+    </section>
+
+    <!-- ==================== 03: ANCHORED READING RETURN ==================== -->
+    <section id="view-reading" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">03 • Margin Return &amp; Fluency</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Anchored Reading Return</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">Anchor Margin:
+          <select id="read-side" onchange="readingGame.init()">
+            <option value="left">Left Margin Anchor</option>
+            <option value="right">Right Margin Anchor</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="readingGame.init()">New Passage</button>
+      </div>
+      <div class="hud-strip">
+        <span id="read-target-word">Tap ANCHOR on each line, then tap all: BLUE</span>
+        <span id="read-progress">Found: 0 / 0</span>
+      </div>
+      <div class="arena" id="reading-arena"></div>
+    </section>
+
+    <!-- ==================== 04: PERIPHERAL FLASH (UFOV) ==================== -->
+    <section id="view-ufov" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">04 • Divided Attention</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Peripheral Quadrant Flash (UFOV)</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">Flash Duration:
+          <select id="ufov-duration">
+            <option value="400">400 ms (Standard)</option>
+            <option value="700">700 ms (Gentle)</option>
+            <option value="200">200 ms (Rapid)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="ufovGame.start()">Start 10 Flashes</button>
+      </div>
+      <div class="hud-strip">
+        <span id="ufov-prompt">Fixate on center +, then tap the quadrant where ★ flashed</span>
+        <span id="ufov-progress">Trial: 0 / 10</span>
+      </div>
+      <div class="arena arena-no-scroll" style="height:340px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:8px; position:relative;">
+        <div style="position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font-size:28px; font-weight:900; color:var(--amber); pointer-events:none; z-index:4;">+</div>
+        <button class="ufov-quad" data-q="0" onclick="ufovGame.pick(0)" style="background:var(--bg-base); border:1px solid var(--border-bright); border-radius:12px; font-size:34px; color:var(--cyan);"></button>
+        <button class="ufov-quad" data-q="1" onclick="ufovGame.pick(1)" style="background:var(--bg-base); border:1px solid var(--border-bright); border-radius:12px; font-size:34px; color:var(--cyan);"></button>
+        <button class="ufov-quad" data-q="2" onclick="ufovGame.pick(2)" style="background:var(--bg-base); border:1px solid var(--border-bright); border-radius:12px; font-size:34px; color:var(--cyan);"></button>
+        <button class="ufov-quad" data-q="3" onclick="ufovGame.pick(3)" style="background:var(--bg-base); border:1px solid var(--border-bright); border-radius:12px; font-size:34px; color:var(--cyan);"></button>
+      </div>
+    </section>
+
+    <!-- ==================== 05: ALTERNATING TRAIL MAKING ==================== -->
+    <section id="view-trails" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">05 • Cognitive Switching</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Alternating Trail Making (1→A→2→B)</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">Sequence:
+          <select id="trail-mode" onchange="trailGame.init()">
+            <option value="alt">Alternating (1 → A → 2 → B ... 5 → E)</option>
+            <option value="num">Numbers Only (1 → 10)</option>
+            <option value="clutter">Alternating + Distractors</option>
+          </select>
+        </div>
+        <div class="control-group">Connector Lines:
+          <select id="trail-lines" onchange="trailGame.redrawLines()">
+            <option value="on">Show Lines</option>
+            <option value="off">Hide Lines (Memory)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="trailGame.init()">New Layout</button>
+      </div>
+      <div class="hud-strip">
+        <span id="trail-next">Next Target: 1</span>
+        <span id="trail-progress">Step: 0 / 10</span>
+        <span id="trail-errors" style="color:var(--rose);">Errors: 0</span>
+      </div>
+      <div class="arena arena-no-scroll" style="padding:0;">
+        <div id="trail-field" class="scatter-field">
+          <svg id="trail-svg" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:1;"></svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 06: MULTIPLE-OBJECT TRACKING ==================== -->
+    <section id="view-mot" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">06 • Dynamic Divided Attention</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Multiple-Object Tracking (Cup Shuffle)</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">Targets:
+          <select id="mot-count">
+            <option value="2">2 Targets (Standard)</option>
+            <option value="1">1 Target (Beginner)</option>
+            <option value="3">3 Targets (Challenge)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="motGame.start()">Start 5s Shuffle</button>
+      </div>
+      <div class="hud-strip">
+        <span id="mot-status">Memorize the glowing cyan orbs before they move!</span>
+        <span id="mot-picks">Selected: 0 / 2</span>
+      </div>
+      <div class="arena arena-no-scroll" style="padding:0;">
+        <div id="mot-field" class="scatter-field"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 07: SPATIAL MEMORY MATRIX ==================== -->
+    <section id="view-memory" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">07 • Visuospatial Working Memory</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Spatial Memory Matrix</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">Pattern Size:
+          <select id="mem-size">
+            <option value="4">4 Tiles (Standard)</option>
+            <option value="3">3 Tiles (Gentle)</option>
+            <option value="5">5 Tiles (Moderate)</option>
+            <option value="6">6 Tiles (Advanced)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="memoryGame.startRound(true)">Flash Pattern</button>
+      </div>
+      <div class="hud-strip">
+        <span id="mem-status">Round 1 of 5 • Watch the highlighted squares</span>
+        <span id="mem-round">Round: 1 / 5</span>
+      </div>
+      <div class="arena">
+        <div id="mem-grid" class="mem-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 08: FUNCTIONAL CLUTTER (ADL) ==================== -->
+    <section id="view-adl" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">08 • Real-World Daily Living</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Functional Clutter Search (ADL)</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">Scenario:
+          <select id="adl-scenario" onchange="adlGame.init()">
+            <option value="menu">Restaurant Menu</option>
+            <option value="meds">Prescription Medicine Label</option>
+            <option value="calendar">Weekly Appointment Schedule</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="adlGame.init()">Restart Scenario</button>
+      </div>
+      <div class="hud-strip">
+        <span id="adl-prompt" style="color:var(--amber);">Task 1/4: Tap the price of Tomato Soup</span>
+        <span id="adl-progress">Completed: 0 / 4</span>
+      </div>
+      <div class="arena" id="adl-board"></div>
+    </section>
+
+    <!-- ==================== 09: LINE BISECTION CENTERING ==================== -->
+    <section id="view-bisection" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">09 • Spatial Centering</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Line Bisection Calibration</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <span style="font-size:12px; color:var(--text-muted);">Tap the exact horizontal midpoint of each bar (8 trials).</span>
+        <button class="btn-primary" onclick="bisectionGame.start()">Restart 8 Trials</button>
+      </div>
+      <div class="hud-strip">
+        <span id="bisect-trial">Trial: 1 / 8</span>
+        <span id="bisect-feedback">Tap the exact center of the bar</span>
+        <span id="bisect-bias">Mean Bias: 0.0%</span>
+      </div>
+      <div class="arena arena-no-scroll" id="bisect-arena" style="display:flex; flex-direction:column; justify-content:center; align-items:center; height:320px;">
+        <div id="bisect-bar-wrap" style="position:relative; height:64px; display:flex; align-items:center; cursor:crosshair; touch-action:none;">
+          <div id="bisect-bar" style="width:100%; height:16px; border-radius:999px; background:linear-gradient(90deg, var(--cyan), #818CF8); box-shadow:0 0 18px rgba(56,189,248,0.35);"></div>
+          <div id="bisect-true-mark" style="display:none; position:absolute; left:50%; top:4px; bottom:4px; width:3px; background:var(--emerald);"></div>
+          <div id="bisect-user-mark" style="display:none; position:absolute; top:4px; bottom:4px; width:3px; background:var(--amber);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 10: MENTAL ROTATION ==================== -->
+    <section id="view-rotation" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">10 • Form Constancy</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Mental Rotation &amp; Mirror Discrimination</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">Grid Size:
+          <select id="rot-count" onchange="rotationGame.start()">
+            <option value="6">6 Cards (2 Matches)</option>
+            <option value="8">8 Cards (3 Matches)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="rotationGame.start()">Restart 5 Rounds</button>
+      </div>
+      <div class="hud-strip">
+        <span id="rot-status">Tap all rotated matches (reject mirror-flipped imposters!)</span>
+        <span id="rot-round">Round: 1 / 5</span>
+      </div>
+      <div class="arena">
+        <div style="text-align:center; margin-bottom:10px;">
+          <div class="section-label" style="margin-bottom:6px;">Reference Polyomino</div>
+          <div id="rot-reference" style="display:inline-flex; padding:12px; border-radius:14px; background:var(--bg-base); border:1px solid var(--cyan);"></div>
+        </div>
+        <div id="rot-grid" class="rot-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 11: VISUAL CLOSURE ==================== -->
+    <section id="view-closure" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">11 • Contour Completion</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Visual Closure &amp; Incomplete Contours</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <div class="control-group">Occlusion:
+          <select id="closure-mask" onchange="closureGame.start()">
+            <option value="0.35">35% Occlusion (Standard)</option>
+            <option value="0.55">55% Occlusion (Challenging)</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="closureGame.start()">Restart 8 Trials</button>
+      </div>
+      <div class="hud-strip">
+        <span id="closure-status">Identify the partially occluded symbol below</span>
+        <span id="closure-round">Trial: 1 / 8</span>
+      </div>
+      <div class="arena" style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+        <canvas id="closure-canvas" width="220" height="220" style="background:var(--bg-base); border:1px solid var(--border-bright); border-radius:16px; margin-bottom:14px;"></canvas>
+        <div id="closure-choices" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; width:100%; max-width:420px;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 12: SPOT THE DIFFERENCE ==================== -->
+    <section id="view-spot" class="view">
+      <div class="workspace-header">
+        <div>
+          <span class="section-label" style="color:var(--cyan);">12 • Cross-Midline Comparison</span>
+          <h2 style="margin:2px 0 0; font-size:18px;">Spot the Difference (Bilateral Grids)</h2>
+        </div>
+        <button class="btn-secondary" onclick="app.navigate('home')">← Home</button>
+      </div>
+      <div class="controls-bar">
+        <span style="font-size:12px; color:var(--text-muted);">Compare Left &amp; Right grids across the midline and tap all 4 discrepancies.</span>
+        <button class="btn-primary" onclick="spotGame.init()">New Puzzle</button>
+      </div>
+      <div class="hud-strip">
+        <span id="spot-status">Find all 4 differences between Left &amp; Right grids</span>
+        <span id="spot-found">Found: 0 / 4</span>
+      </div>
+      <div class="arena">
+        <div class="spot-split">
+          <div>
+            <div class="section-label" style="text-align:center; margin-bottom:6px;">Left Visual Grid</div>
+            <div id="spot-left" class="spot-grid"></div>
+          </div>
+          <div class="spot-divider"></div>
+          <div>
+            <div class="section-label" style="text-align:center; margin-bottom:6px;">Right Visual Grid</div>
+            <div id="spot-right" class="spot-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <div id="modal-complete" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="section-label" style="color:var(--emerald);">Session Recorded • AEST/AEDT</div>
+      <h2 id="comp-title" style="margin:4px 0 8px; font-size:20px;">Exercise Complete!</h2>
+      <p id="comp-summary" style="font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:14px;"></p>
+      <div id="comp-metrics" style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:16px;"></div>
+      <div style="display:flex; gap:8px; justify-content:flex-end;">
+        <button class="btn-secondary" onclick="app.closeModal('modal-complete'); app.navigate('analysis');">View Analysis</button>
+        <button class="btn-primary" onclick="app.closeModal('modal-complete'); app.navigate('home');">Back to Plan</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="modal-cadence" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <div>
+          <div class="section-label" style="color:var(--cyan);">AEST/AEDT Therapy Schedule</div>
+          <h3 style="margin:3px 0 0;">Customize Exercise Cadence</h3>
+        </div>
+        <button class="btn-secondary" onclick="app.closeModal('modal-cadence')">✕</button>
+      </div>
+      <p style="font-size:12px; color:var(--text-muted); margin-top:0;">
+        Set how frequently each module resets (anchored to 12:00 AM Sydney time).
+      </p>
+      <div id="cadence-list" style="display:grid; gap:8px; margin-bottom:14px;"></div>
+      <button class="btn-primary" style="width:100%;" onclick="app.closeModal('modal-cadence')">Save &amp; Close</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Copied to clipboard</div>
+
+  <script>
+    // ==================== DYNAMIC PNG ICON & PWA MANIFEST GENERATOR ====================
+    (function generateAppIcons() {
+      function renderPngIcon(size) {
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+
+        ctx.fillStyle = '#090D16';
+        ctx.fillRect(0, 0, size, size);
+
+        const grad = ctx.createRadialGradient(size * 0.5, size * 0.5, size * 0.05, size * 0.5, size * 0.5, size * 0.48);
+        grad.addColorStop(0, 'rgba(56, 189, 248, 0.26)');
+        grad.addColorStop(1, 'rgba(9, 13, 22, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, size, size);
+
+        ctx.fillStyle = '#F59E0B';
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(size * 0.11, size * 0.2, size * 0.045, size * 0.6, size * 0.02);
+        } else {
+          ctx.rect(size * 0.11, size * 0.2, size * 0.045, size * 0.6);
+        }
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.lineWidth = size * 0.02;
+        ctx.beginPath();
+        ctx.arc(size * 0.53, size * 0.5, size * 0.31, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = size * 0.026;
+        ctx.beginPath();
+        ctx.arc(size * 0.53, size * 0.5, size * 0.19, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+        ctx.lineWidth = size * 0.014;
+        ctx.beginPath();
+        ctx.moveTo(size * 0.53, size * 0.15);
+        ctx.lineTo(size * 0.53, size * 0.85);
+        ctx.moveTo(size * 0.20, size * 0.5);
+        ctx.lineTo(size * 0.86, size * 0.5);
+        ctx.stroke();
+
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath();
+        ctx.arc(size * 0.53, size * 0.5, size * 0.065, 0, Math.PI * 2);
+        ctx.fill();
+
+        return c.toDataURL('image/png');
+      }
+
+      try {
+        const icon180 = renderPngIcon(180);
+        const icon512 = renderPngIcon(512);
+        document.getElementById('apple-touch-icon').href = icon180;
+        document.getElementById('favicon-icon').href = icon180;
+
+        const manifest = {
+          name: 'NeuroScan Visual Rehabilitation',
+          short_name: 'NeuroScan',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#090D16',
+          theme_color: '#090D16',
+          icons: [
+            { src: icon180, sizes: '180x180', type: 'image/png' },
+            { src: icon512, sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const dataUri = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+        document.getElementById('pwa-manifest').href = dataUri;
+      } catch (e) {
+        console.warn('Icon generation skipped:', e);
+      }
+    })();
+
+    // ==================== 12 EXERCISE CATALOG & DOMAINS ====================
+    const EXERCISES = [
+      { id: 'cancel', view: 'cancel', num: '01', icon: '🎯', title: 'Cancellation Matrix', skill: 'Visual Scanning', domain: 'scanning', defaultDays: 1, desc: 'Grid (4×5, 6×7, 8×9) & random scatter search with Practice L→R order and Edge Anchor cues.' },
+      { id: 'saccades', view: 'saccades', num: '02', icon: '👁️', title: 'Saccades & Smooth Pursuit', skill: 'Oculomotor Control', domain: 'oculomotor', defaultDays: 1, desc: 'Smooth pursuit tracking paths and 12-trial rapid hemifield saccadic jump reaction test.' },
+      { id: 'reading', view: 'reading', num: '03', icon: '📖', title: 'Anchored Reading Return', skill: 'Margin Return', domain: 'oculomotor', defaultDays: 1, desc: '4-line word search requiring a margin anchor tap at each line start to unlock targets.' },
+      { id: 'ufov', view: 'ufov', num: '04', icon: '✨', title: 'Peripheral Flash (UFOV)', skill: 'Divided Attention', domain: 'attention', defaultDays: 2, desc: 'Central fixation cross with 200ms–700ms peripheral star flashes across all 4 quadrants.' },
+      { id: 'trails', view: 'trails', num: '05', icon: '🔀', title: 'Trail Making (1→A→2→B)', skill: 'Cognitive Switching', domain: 'scanning', defaultDays: 2, desc: 'Alternating alphanumeric visual search with optional SVG scan-path connector lines.' },
+      { id: 'mot', view: 'mot', num: '06', icon: '🔮', title: 'Multiple-Object Tracking', skill: 'Dynamic Attention', domain: 'attention', defaultDays: 2, desc: 'Track 1–3 highlighted target orbs as they bounce among distractors for 5 seconds.' },
+      { id: 'memory', view: 'memory', num: '07', icon: '🧩', title: 'Spatial Memory Matrix', skill: 'Visuospatial Memory', domain: 'memory_adl', defaultDays: 2, desc: 'Recall highlighted tile patterns across a 4×4 matrix after a 1.5s flash.' },
+      { id: 'adl', view: 'adl', num: '08', icon: '📋', title: 'Functional Clutter (ADL)', skill: 'Daily Living Search', domain: 'memory_adl', defaultDays: 3, desc: 'Real-world visual search across a Restaurant Menu, Medicine Label, and Clinic Schedule.' },
+      { id: 'bisection', view: 'bisection', num: '09', icon: '📏', title: 'Line Bisection Centering', skill: 'Spatial Midpoint', domain: 'form', defaultDays: 3, desc: '8-trial horizontal bar midpoint test measuring left/right directional spatial bias.' },
+      { id: 'rotation', view: 'rotation', num: '10', icon: '🔄', title: 'Mental Rotation', skill: 'Form Constancy', domain: 'form', defaultDays: 2, desc: 'Match rotated asymmetric polyominoes (90°/180°/270°) while rejecting mirror imposters.' },
+      { id: 'closure', view: 'closure', num: '11', icon: '🌗', title: 'Visual Closure', skill: 'Contour Completion', domain: 'form', defaultDays: 2, desc: 'Identify letters, numbers, and symbols hidden behind 35% or 55% occluding bars.' },
+      { id: 'spot', view: 'spot', num: '12', icon: '⚖️', title: 'Spot the Difference', skill: 'Cross-Midline Scan', domain: 'scanning', defaultDays: 2, desc: 'Side-by-side 4×4 bilateral icon grids comparing Left and Right hemifields.' }
+    ];
+
+    const DOMAINS = [
+      { id: 'scanning', label: 'Visual Scanning & Search', ids: ['cancel', 'trails', 'spot'], tip: 'Systematic search across structured and bilateral fields.' },
+      { id: 'oculomotor', label: 'Oculomotor & Gaze Control', ids: ['saccades', 'reading'], tip: 'Accurate saccadic jumps, smooth pursuit, and margin return.' },
+      { id: 'attention', label: 'Peripheral & Divided Attention', ids: ['ufov', 'mot'], tip: 'Monitoring peripheral flashes and multiple moving targets simultaneously.' },
+      { id: 'form', label: 'Spatial Midline & Form Perception', ids: ['bisection', 'rotation', 'closure'], tip: 'Midpoint calibration, mental rotation, and contour completion.' },
+      { id: 'memory_adl', label: 'Visuospatial Memory & Daily Function', ids: ['memory', 'adl'], tip: 'Holding spatial patterns and scanning real-world menus/labels.' }
+    ];
+
+    // ==================== CORE APP & AEST/AEDT SCHEDULE ENGINE ====================
+    const app = {
+      STORAGE_KEY: 'neuroscan_v5_state',
+      SYDNEY_TZ: 'Australia/Sydney',
+      soundEnabled: true,
+      audioCtx: null,
+      currentView: 'home',
+      resetConfirmArmed: false,
+      clockIntervalId: null,
+      data: null,
+
+      init() {
+        this.loadData();
+        this.renderHome();
+        this.startSydneyClock();
+      },
+
+      defaultData() {
+        const schedule = {};
+        const exerciseStats = {};
+        EXERCISES.forEach(ex => {
+          schedule[ex.id] = { cadenceDays: ex.defaultDays, lastCompletedAt: null };
+          exerciseStats[ex.id] = { sessions: 0, totalAcc: 0, bestAcc: 0, rtSum: 0, rtCount: 0 };
+        });
+        return {
+          quadrants: [
+            { hits: 0, total: 0, rtSum: 0, rtCount: 0 },
+            { hits: 0, total: 0, rtSum: 0, rtCount: 0 },
+            { hits: 0, total: 0, rtSum: 0, rtCount: 0 },
+            { hits: 0, total: 0, rtSum: 0, rtCount: 0 }
+          ],
+          clinical: {
+            omissions: 0,
+            commissions: 0,
+            firstTapQuads: [0, 0, 0, 0],
+            firstHalfHits: 0,
+            firstHalfTotal: 0,
+            firstHalfRtSum: 0,
+            firstHalfRtCount: 0,
+            secondHalfHits: 0,
+            secondHalfTotal: 0,
+            secondHalfRtSum: 0,
+            secondHalfRtCount: 0,
+            structuredHits: 0,
+            structuredTotal: 0,
+            unstructuredHits: 0,
+            unstructuredTotal: 0
+          },
+          bisectionBiases: [],
+          schedule,
+          exerciseStats,
+          history: []
+        };
+      },
+
+      loadData() {
+        try {
+          const raw = localStorage.getItem(this.STORAGE_KEY);
+          if (!raw) {
+            this.data = this.defaultData();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          const def = this.defaultData();
+          this.data = {
+            ...def,
+            ...parsed,
+            clinical: { ...def.clinical, ...(parsed.clinical || {}) },
+            schedule: { ...def.schedule, ...(parsed.schedule || {}) },
+            exerciseStats: { ...def.exerciseStats, ...(parsed.exerciseStats || {}) }
+          };
+        } catch (e) {
+          this.data = this.defaultData();
+        }
+      },
+
+      saveData() {
+        try {
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.data));
+        } catch (e) {}
+      },
+
+      playTone(freq = 520, dur = 0.09, type = 'sine', vol = 0.14) {
+        if (!this.soundEnabled) return;
+        try {
+          if (!this.audioCtx) {
+            this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (this.audioCtx.state === 'suspended') this.audioCtx.resume();
+          const osc = this.audioCtx.createOscillator();
+          const gain = this.audioCtx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, this.audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(this.audioCtx.destination);
+          osc.start();
+          osc.stop(this.audioCtx.currentTime + dur);
+        } catch (e) {}
+      },
+
+      playHit() { this.playTone(620, 0.08, 'sine', 0.14); },
+      playMiss() { this.playTone(190, 0.14, 'sawtooth', 0.12); },
+      playComplete() {
+        this.playTone(523.25, 0.1, 'sine', 0.14);
+        setTimeout(() => this.playTone(659.25, 0.1, 'sine', 0.14), 100);
+        setTimeout(() => this.playTone(783.99, 0.18, 'sine', 0.16), 200);
+      },
+
+      toggleSound() {
+        this.soundEnabled = !this.soundEnabled;
+        document.getElementById('btn-sound').textContent = this.soundEnabled ? '🔊 Sound' : '🔇 Muted';
+        if (this.soundEnabled) this.playHit();
+      },
+
+      showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+      },
+
+      openModal(id) {
+        document.getElementById(id).classList.add('open');
+      },
+
+      closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      },
+
+      // ==================== AUSTRALIA/SYDNEY (AEST/AEDT) ENGINE ====================
+      getSydneyParts(ts = Date.now()) {
+        const d = new Date(ts);
+        const fmt = new Intl.DateTimeFormat('en-AU', {
+          timeZone: this.SYDNEY_TZ,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: false,
+          timeZoneName: 'short'
+        });
+        const parts = {};
+        fmt.formatToParts(d).forEach(p => { parts[p.type] = p.value; });
+        const hour = Number(parts.hour === '24' ? 0 : parts.hour);
+        const minute = Number(parts.minute);
+        const second = Number(parts.second);
+        const year = Number(parts.year);
+        const month = Number(parts.month);
+        const day = Number(parts.day);
+        const dateKey = `${parts.year}-${parts.month}-${parts.day}`;
+        const rawTz = (parts.timeZoneName || '').toUpperCase();
+        const tzAbbr = rawTz.includes('AEDT') || rawTz.includes('+11') ? 'AEDT' : 'AEST';
+        const offsetHours = tzAbbr === 'AEDT' ? 11 : 10;
+        return { year, month, day, hour, minute, second, dateKey, tzAbbr, offsetHours };
+      },
+
+      getSydneyMidnightUtc(year, month, day) {
+        let guessUtc = Date.UTC(year, month - 1, day, 0, 0, 0) - 10 * 3600 * 1000;
+        const probe = this.getSydneyParts(guessUtc + 60 * 1000);
+        if (probe.offsetHours === 11) {
+          guessUtc = Date.UTC(year, month - 1, day, 0, 0, 0) - 11 * 3600 * 1000;
+        }
+        return guessUtc;
+      },
+
+      addSydneyCalendarDaysMidnight(ts, daysToAdd) {
+        const p = this.getSydneyParts(ts);
+        const target = new Date(Date.UTC(p.year, p.month - 1, p.day + daysToAdd, 12, 0, 0));
+        return this.getSydneyMidnightUtc(
+          target.getUTCFullYear(),
+          target.getUTCMonth() + 1,
+          target.getUTCDate()
+        );
+      },
+
+      formatSydneyTime(ts) {
+        const p = this.getSydneyParts(ts);
+        const t = new Intl.DateTimeFormat('en-AU', {
+          timeZone: this.SYDNEY_TZ,
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        }).format(new Date(ts));
+        return `${t} ${p.tzAbbr}`;
+      },
+
+      formatSydneyDate(ts) {
+        return new Intl.DateTimeFormat('en-AU', {
+          timeZone: this.SYDNEY_TZ,
+          month: 'short',
+          day: 'numeric'
+        }).format(new Date(ts));
+      },
+
+      startSydneyClock() {
+        if (this.clockIntervalId) clearInterval(this.clockIntervalId);
+        let lastDateKey = this.getSydneyParts(Date.now()).dateKey;
+
+        const tick = () => {
+          const now = Date.now();
+          const p = this.getSydneyParts(now);
+          const nextMidnightUtc = this.addSydneyCalendarDaysMidnight(now, 1);
+          const remMs = Math.max(0, nextMidnightUtc - now);
+          const remHrs = Math.floor(remMs / 3600000);
+          const remMins = Math.floor((remMs % 3600000) / 60000);
+
+          const badge = document.getElementById('sydney-clock-badge');
+          if (badge) {
+            const hh = String(p.hour).padStart(2, '0');
+            const mm = String(p.minute).padStart(2, '0');
+            badge.textContent = `${hh}:${mm} ${p.tzAbbr} • Reset in ${remHrs}h ${remMins}m`;
+          }
+
+          if (p.dateKey !== lastDateKey) {
+            lastDateKey = p.dateKey;
+            if (this.currentView === 'home') this.renderHome();
+            if (this.currentView === 'analysis') this.renderAnalysis();
+          }
+        };
+
+        tick();
+        this.clockIntervalId = setInterval(tick, 1000);
+      },
+
+      getScheduleStatus(exId) {
+        const item = this.data.schedule[exId];
+        const cadenceDays = item.cadenceDays || 1;
+        const lastTs = item.lastCompletedAt;
+        const now = Date.now();
+
+        if (!lastTs) {
+          return {
+            isDue: true,
+            completedToday: false,
+            priority: 1000 - cadenceDays,
+            badgeText: 'DUE NOW',
+            badgeClass: 'due-now',
+            lastText: 'Never completed',
+            nextText: 'Due now'
+          };
+        }
+
+        const nowParts = this.getSydneyParts(now);
+        const lastParts = this.getSydneyParts(lastTs);
+        const completedToday = lastParts.dateKey === nowParts.dateKey;
+        const timeStr = this.formatSydneyTime(lastTs);
+        const lastText = completedToday
+          ? `Last: Today, ${timeStr}`
+          : `Last: ${this.formatSydneyDate(lastTs)}, ${timeStr}`;
+
+        const nextDueMidnightUtc = this.addSydneyCalendarDaysMidnight(lastTs, cadenceDays);
+        const diffMs = nextDueMidnightUtc - now;
+
+        if (diffMs <= 0) {
+          const overdueHrs = Math.floor(Math.abs(diffMs) / 3600000);
+          return {
+            isDue: true,
+            completedToday,
+            priority: 500 + overdueHrs,
+            badgeText: 'DUE NOW',
+            badgeClass: 'due-now',
+            lastText,
+            nextText: `Due now (${nowParts.tzAbbr})`
+          };
+        }
+
+        const hrsLeft = Math.ceil(diffMs / 3600000);
+        const tomorrowMidnightUtc = this.addSydneyCalendarDaysMidnight(now, 1);
+        const nextDueParts = this.getSydneyParts(nextDueMidnightUtc);
+        const tomorrowParts = this.getSydneyParts(tomorrowMidnightUtc);
+        const isTomorrow = nextDueParts.dateKey === tomorrowParts.dateKey;
+
+        if (hrsLeft <= 12 && !completedToday) {
+          return {
+            isDue: false,
+            completedToday,
+            priority: -hrsLeft,
+            badgeText: `DUE IN ${hrsLeft}H`,
+            badgeClass: 'due-soon',
+            lastText,
+            nextText: `Due in ${hrsLeft}h`
+          };
+        }
+
+        const nextLabel = isTomorrow
+          ? `TOMORROW (${nextDueParts.tzAbbr})`
+          : `${this.formatSydneyDate(nextDueMidnightUtc).toUpperCase()} (${nextDueParts.tzAbbr})`;
+
+        return {
+          isDue: false,
+          completedToday,
+          priority: -hrsLeft,
+          badgeText: `DONE • NEXT ${nextLabel}`,
+          badgeClass: 'due-done',
+          lastText,
+          nextText: `Next: ${nextLabel}`
+        };
+      },
+
+      cadenceLabel(days) {
+        if (days === 1) return 'Daily';
+        if (days === 7) return 'Weekly';
+        return `Every ${days} Days`;
+      },
+
+      // ==================== NAVIGATION & TELEMETRY ====================
+      navigate(viewName) {
+        if (saccadeGame.animId) cancelAnimationFrame(saccadeGame.animId);
+        if (motGame.animId) cancelAnimationFrame(motGame.animId);
+        clearTimeout(ufovGame.timer);
+        clearTimeout(memoryGame.timer);
+
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        const target = document.getElementById('view-' + viewName);
+        if (target) target.classList.add('active');
+        this.currentView = viewName;
+
+        document.getElementById('nav-home').classList.toggle('active', viewName === 'home');
+        document.getElementById('nav-analysis').classList.toggle('active', viewName === 'analysis');
+        document.getElementById('nav-install').classList.toggle('active', viewName === 'install');
+
+        const tabHome = document.getElementById('tab-home');
+        const tabAnalysis = document.getElementById('tab-analysis');
+        const tabInstall = document.getElementById('tab-install');
+        if (tabHome) tabHome.classList.toggle('active', viewName === 'home');
+        if (tabAnalysis) tabAnalysis.classList.toggle('active', viewName === 'analysis');
+        if (tabInstall) tabInstall.classList.toggle('active', viewName === 'install');
+
+        if (viewName === 'home') this.renderHome();
+        if (viewName === 'analysis') this.renderAnalysis();
+        if (viewName === 'cancel') cancelGame.init();
+        if (viewName === 'saccades') saccadeGame.start();
+        if (viewName === 'reading') readingGame.init();
+        if (viewName === 'ufov') ufovGame.resetUI();
+        if (viewName === 'trails') trailGame.init();
+        if (viewName === 'mot') motGame.resetUI();
+        if (viewName === 'memory') memoryGame.startRound(true);
+        if (viewName === 'adl') adlGame.init();
+        if (viewName === 'bisection') bisectionGame.start();
+        if (viewName === 'rotation') rotationGame.start();
+        if (viewName === 'closure') closureGame.start();
+        if (viewName === 'spot') spotGame.init();
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      },
+
+      recordQuadrant(qIdx, isHit, rtMs = null, meta = {}) {
+        if (qIdx < 0 || qIdx > 3) return;
+        const q = this.data.quadrants[qIdx];
+        q.total += 1;
+        if (isHit) {
+          q.hits += 1;
+          if (typeof rtMs === 'number' && rtMs > 40 && rtMs < 15000) {
+            q.rtSum += rtMs;
+            q.rtCount += 1;
+          }
+        }
+
+        const c = this.data.clinical;
+        if (meta.errorType === 'omission') c.omissions += 1;
+        if (meta.errorType === 'commission' || (!isHit && !meta.errorType)) c.commissions += 1;
+
+        if (meta.isFirstTap) {
+          c.firstTapQuads[qIdx] = (c.firstTapQuads[qIdx] || 0) + 1;
+        }
+
+        if (meta.half === 1) {
+          c.firstHalfTotal += 1;
+          if (isHit) c.firstHalfHits += 1;
+          if (typeof rtMs === 'number' && rtMs > 40 && rtMs < 15000) {
+            c.firstHalfRtSum += rtMs;
+            c.firstHalfRtCount += 1;
+          }
+        } else if (meta.half === 2) {
+          c.secondHalfTotal += 1;
+          if (isHit) c.secondHalfHits += 1;
+          if (typeof rtMs === 'number' && rtMs > 40 && rtMs < 15000) {
+            c.secondHalfRtSum += rtMs;
+            c.secondHalfRtCount += 1;
+          }
+        }
+
+        if (meta.structure === 'structured') {
+          c.structuredTotal += 1;
+          if (isHit) c.structuredHits += 1;
+        } else if (meta.structure === 'unstructured') {
+          c.unstructuredTotal += 1;
+          if (isHit) c.unstructuredHits += 1;
+        }
+      },
+
+      completeExercise({ exId, moduleName, acc, avgRtMs, durationSec, detail, summaryText, cueUsed = false }) {
+        this.playComplete();
+        const roundedAcc = Math.max(0, Math.min(100, Math.round(acc)));
+        this.data.schedule[exId].lastCompletedAt = Date.now();
+
+        const st = this.data.exerciseStats[exId];
+        if (st) {
+          st.sessions += 1;
+          st.totalAcc += roundedAcc;
+          if (roundedAcc > st.bestAcc) st.bestAcc = roundedAcc;
+          if (typeof avgRtMs === 'number' && avgRtMs > 0) {
+            st.rtSum += avgRtMs;
+            st.rtCount += 1;
+          }
+        }
+
+        const timeStr = this.formatSydneyTime(Date.now());
+        this.data.history.unshift({
+          exId,
+          module: moduleName,
+          detail,
+          acc: roundedAcc,
+          avgRtMs: avgRtMs ? Math.round(avgRtMs) : null,
+          duration: `${durationSec}s`,
+          cueUsed: Boolean(cueUsed),
+          time: timeStr
+        });
+        this.data.history = this.data.history.slice(0, 14);
+        this.saveData();
+
+        const sched = this.getScheduleStatus(exId);
+        document.getElementById('comp-title').textContent = `${moduleName} Complete!`;
+        document.getElementById('comp-summary').textContent = `${summaryText} (${sched.nextText})`;
+        document.getElementById('comp-metrics').innerHTML = `
+          <div class="kpi-card">
+            <div class="section-label">Accuracy</div>
+            <div class="kpi-val" style="color:var(--emerald);">${roundedAcc}%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="section-label">${avgRtMs ? 'Mean Speed' : 'Duration'}</div>
+            <div class="kpi-val" style="color:var(--cyan);">${avgRtMs ? Math.round(avgRtMs) + ' ms' : durationSec + 's'}</div>
+          </div>
+        `;
+        this.openModal('modal-complete');
+      },
+
+      // ==================== HOME VIEW ====================
+      renderHome() {
+        let completedTodayCount = 0;
+        let dueCount = 0;
+        let nextDueEx = null;
+        let bestPriority = -Infinity;
+
+        EXERCISES.forEach(ex => {
+          const st = this.getScheduleStatus(ex.id);
+          if (st.completedToday) completedTodayCount += 1;
+          if (st.isDue) {
+            dueCount += 1;
+            if (st.priority > bestPriority) {
+              bestPriority = st.priority;
+              nextDueEx = ex;
+            }
+          }
+        });
+
+        const pct = Math.round((completedTodayCount / EXERCISES.length) * 100);
+        document.getElementById('plan-summary-text').textContent =
+          `${completedTodayCount} of ${EXERCISES.length} exercises completed today (${dueCount} due now)`;
+        document.getElementById('plan-progress-fill').style.width = `${pct}%`;
+
+        const btnNext = document.getElementById('btn-start-next-due');
+        if (nextDueEx) {
+          btnNext.textContent = `Start ${nextDueEx.title} →`;
+          btnNext.onclick = () => this.navigate(nextDueEx.view);
+          document.getElementById('plan-sub-status').textContent =
+            `Next due: #${nextDueEx.num} ${nextDueEx.title} (${this.cadenceLabel(this.data.schedule[nextDueEx.id].cadenceDays)})`;
+        } else {
+          btnNext.textContent = 'All Caught Up ✓';
+          btnNext.onclick = () => this.navigate('analysis');
+          document.getElementById('plan-sub-status').textContent =
+            'All scheduled modules complete until next 12:00 AM AEST/AEDT reset.';
+        }
+
+        document.getElementById('exercises-grid').innerHTML = EXERCISES.map(ex => {
+          const sched = this.getScheduleStatus(ex.id);
+          const cadence = this.cadenceLabel(this.data.schedule[ex.id].cadenceDays);
+          return `
+            <div class="ex-card" onclick="app.navigate('${ex.view}')">
+              <div>
+                <div class="ex-card-top">
+                  <div style="display:flex; align-items:center; gap:9px;">
+                    <div class="ex-icon">${ex.icon}</div>
+                    <div>
+                      <div class="section-label" style="color:var(--cyan);">${ex.num} • ${ex.skill}</div>
+                      <div class="ex-title">${ex.title}</div>
+                    </div>
+                  </div>
+                  <span class="status-pill ${sched.badgeClass}">${sched.badgeText}</span>
+                </div>
+                <div class="ex-desc">${ex.desc}</div>
+              </div>
+              <div class="ex-meta">
+                <span>${sched.lastText}</span>
+                <span style="color:var(--text-main); font-weight:700;">${cadence}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      },
+
+      startNextDue() {
+        for (const ex of EXERCISES) {
+          if (this.getScheduleStatus(ex.id).isDue) {
+            this.navigate(ex.view);
+            return;
+          }
+        }
+        this.navigate('cancel');
+      },
+
+      openCadenceModal() {
+        document.getElementById('cadence-list').innerHTML = EXERCISES.map(ex => {
+          const cur = this.data.schedule[ex.id].cadenceDays;
+          return `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; background:var(--bg-base); border:1px solid var(--border-bright); border-radius:10px;">
+              <div style="font-size:13px; font-weight:700;">${ex.icon} ${ex.title}</div>
+              <select style="width:auto; min-width:140px;" onchange="app.updateCadence('${ex.id}', this.value)">
+                <option value="1" ${cur === 1 ? 'selected' : ''}>Daily (1 day)</option>
+                <option value="2" ${cur === 2 ? 'selected' : ''}>Every 2 Days</option>
+                <option value="3" ${cur === 3 ? 'selected' : ''}>Every 3 Days</option>
+                <option value="7" ${cur === 7 ? 'selected' : ''}>Weekly (7 days)</option>
+              </select>
+            </div>
+          `;
+        }).join('');
+        this.openModal('modal-cadence');
+      },
+
+      updateCadence(exId, val) {
+        this.data.schedule[exId].cadenceDays = Number(val);
+        this.saveData();
+        this.renderHome();
+      },
+
+      // ==================== EXPANDED CLINICAL ANALYSIS DASHBOARD ====================
+      renderAnalysis() {
+        const totalSessions = Object.values(this.data.exerciseStats).reduce((s, x) => s + x.sessions, 0);
+        const totalHits = this.data.quadrants.reduce((s, q) => s + q.hits, 0);
+        const totalTargets = this.data.quadrants.reduce((s, q) => s + q.total, 0);
+        const overallAcc = totalTargets > 0 ? Math.round((totalHits / totalTargets) * 100) : 0;
+
+        const rtSum = this.data.quadrants.reduce((s, q) => s + q.rtSum, 0);
+        const rtCount = this.data.quadrants.reduce((s, q) => s + q.rtCount, 0);
+        const meanRt = rtCount > 0 ? `${Math.round(rtSum / rtCount)} ms` : '—';
+
+        const leftHits = this.data.quadrants[0].hits + this.data.quadrants[2].hits;
+        const leftTot = this.data.quadrants[0].total + this.data.quadrants[2].total;
+        const rightHits = this.data.quadrants[1].hits + this.data.quadrants[3].hits;
+        const rightTot = this.data.quadrants[1].total + this.data.quadrants[3].total;
+        const leftAcc = leftTot > 0 ? Math.round((leftHits / leftTot) * 100) : null;
+        const rightAcc = rightTot > 0 ? Math.round((rightHits / rightTot) * 100) : null;
+
+        let biasLabel = 'No data yet';
+        if (leftAcc !== null && rightAcc !== null) {
+          const diff = rightAcc - leftAcc;
+          if (Math.abs(diff) <= 8) biasLabel = 'Balanced';
+          else if (diff > 8) biasLabel = `Left lag (-${diff}%)`;
+          else biasLabel = `Right lag (-${Math.abs(diff)}%)`;
+        }
+
+        document.getElementById('analysis-kpis').innerHTML = `
+          <div class="kpi-card">
+            <div class="section-label">Total Sessions</div>
+            <div class="kpi-val" style="color:var(--cyan);">${totalSessions}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="section-label">Field Detection</div>
+            <div class="kpi-val" style="color:var(--emerald);">${totalTargets > 0 ? overallAcc + '%' : '—'}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="section-label">Mean Reaction</div>
+            <div class="kpi-val">${meanRt}</div>
+          </div>
+          <div class="kpi-card">
+            <div class="section-label">Hemifield Bias</div>
+            <div class="kpi-val" style="font-size:17px; color:var(--amber);">${biasLabel}</div>
+          </div>
+        `;
+
+        // 1. 2x2 Visual Field Quadrant Heatmap
+        const quadNames = ['Q1 • Top-Left', 'Q2 • Top-Right', 'Q3 • Bottom-Left', 'Q4 • Bottom-Right'];
+        let weakestIdx = -1;
+        let weakestAcc = 101;
+
+        document.getElementById('quadrant-heatmap').innerHTML = this.data.quadrants.map((q, i) => {
+          const acc = q.total > 0 ? Math.round((q.hits / q.total) * 100) : null;
+          const rt = q.rtCount > 0 ? `${Math.round(q.rtSum / q.rtCount)} ms` : '—';
+          if (acc !== null && acc < weakestAcc) {
+            weakestAcc = acc;
+            weakestIdx = i;
+          }
+          const cls = acc === null ? '' : acc >= 85 ? 'quad-good' : acc >= 65 ? 'quad-warn' : 'quad-low';
+          return `
+            <div class="quad-box ${cls}">
+              <div class="section-label">${quadNames[i]}</div>
+              <div style="font-size:22px; font-weight:900; margin:4px 0;">${acc !== null ? acc + '%' : '—'}</div>
+              <div style="font-size:11px; color:var(--text-muted);">${q.hits}/${q.total} hits • Avg ${rt}</div>
+            </div>
+          `;
+        }).join('');
+
+        const insightEl = document.getElementById('clinical-insight-box');
+        if (weakestIdx === -1) {
+          insightEl.innerHTML = 'Complete any exercise to populate your 2×2 visual quadrant heatmap and automated scanning guidance.';
+        } else if (weakestAcc < 80) {
+          const isLeft = weakestIdx === 0 || weakestIdx === 2;
+          insightEl.innerHTML = `<strong style="color:var(--amber);">Clinical Insight:</strong> Lower detection in <strong>${quadNames[weakestIdx]} (${weakestAcc}%)</strong>. Enable the <strong>${isLeft ? 'Left' : 'Right'} Flashing Amber Edge Anchor</strong> in Cancellation Matrix and Anchored Reading to reinforce full scanning into that hemifield.`;
+        } else {
+          insightEl.innerHTML = `<strong style="color:var(--emerald);">Clinical Insight:</strong> Strong balanced visual field detection across all four quadrants (lowest quadrant: ${quadNames[weakestIdx]} at ${weakestAcc}%).`;
+        }
+
+        // 2. 5-Domain Visual Skill Profile
+        document.getElementById('domain-profile-list').innerHTML = DOMAINS.map(dom => {
+          let sess = 0, accSum = 0, rtS = 0, rtC = 0;
+          dom.ids.forEach(id => {
+            const st = this.data.exerciseStats[id];
+            if (st) {
+              sess += st.sessions;
+              accSum += st.totalAcc;
+              rtS += st.rtSum;
+              rtC += st.rtCount;
+            }
+          });
+          const avg = sess > 0 ? Math.round(accSum / sess) : null;
+          const rtTxt = rtC > 0 ? `${Math.round(rtS / rtC)} ms` : '—';
+          const barColor = avg === null ? 'var(--border-bright)' : avg >= 85 ? 'var(--emerald)' : avg >= 65 ? 'var(--amber)' : 'var(--rose)';
+          return `
+            <div style="padding:10px 12px; background:var(--bg-base); border:1px solid var(--border-bright); border-radius:11px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:13px; margin-bottom:5px;">
+                <strong>${dom.label}</strong>
+                <span>${avg !== null ? `<strong style="color:${barColor};">${avg}%</strong> (${sess} sessions • ${rtTxt})` : '<span style="color:var(--text-muted);">No sessions yet</span>'}</span>
+              </div>
+              <div class="progress-track" style="margin-bottom:5px;"><div class="progress-fill" style="width:${avg || 0}%; background:${barColor};"></div></div>
+              <div style="font-size:11px; color:var(--text-muted);">${dom.tip}</div>
+            </div>
+          `;
+        }).join('');
+
+        // 3. Omission vs Commission Error Split
+        const c = this.data.clinical;
+        const totErr = c.omissions + c.commissions;
+        const omPct = totErr > 0 ? Math.round((c.omissions / totErr) * 100) : 0;
+        const comPct = totErr > 0 ? 100 - omPct : 0;
+        let errNote = 'No errors recorded yet. Both missed targets and false taps are tracked automatically.';
+        if (totErr > 0) {
+          errNote = c.omissions > c.commissions
+            ? '<strong>Omission-dominant profile:</strong> Missed targets outweigh false alarms, pointing toward spatial field neglect or rapid scan skipping. Slow down and use Edge Anchor cues.'
+            : '<strong>Commission-dominant profile:</strong> Distractor taps outweigh missed targets, suggesting visual crowding or impulsive tapping. Pause to confirm shapes before tapping.';
+        }
+        document.getElementById('error-split-box').innerHTML = `
+          <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+            <span>Omissions (Missed Targets): <strong>${c.omissions}</strong></span>
+            <span>Commissions (False Taps): <strong>${c.commissions}</strong></span>
+          </div>
+          <div class="progress-track" style="display:flex;">
+            <div style="width:${omPct}%; background:var(--amber); height:100%;"></div>
+            <div style="width:${comPct}%; background:var(--rose); height:100%;"></div>
+          </div>
+          <div class="insight-callout">${errNote}</div>
+        `;
+
+        // 4. Search Initiation & Scan Bias (First-Tap Quadrant)
+        const ft = c.firstTapQuads;
+        const ftTotal = ft.reduce((a, b) => a + b, 0);
+        const qShort = ['Q1 Top-Left', 'Q2 Top-Right', 'Q3 Bot-Left', 'Q4 Bot-Right'];
+        let ftNote = 'Start any visual search exercise to measure where your gaze lands first.';
+        if (ftTotal > 0) {
+          const topLeftPct = Math.round((ft[0] / ftTotal) * 100);
+          const rightStartPct = Math.round(((ft[1] + ft[3]) / ftTotal) * 100);
+          ftNote = topLeftPct >= 50
+            ? `<strong>Systematic Left-to-Right Habit (${topLeftPct}% Top-Left start):</strong> You consistently initiate visual search in Q1, supporting organized scanning.`
+            : `<strong>Right-Side Initiation Bias (${rightStartPct}% Right start):</strong> You often begin scanning on the right side first. Use Practice Mode (L→R Order) to reinforce Top-Left entry.`;
+        }
+        document.getElementById('first-tap-box').innerHTML = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px;">
+            ${ft.map((cnt, idx) => {
+              const p = ftTotal > 0 ? Math.round((cnt / ftTotal) * 100) : 0;
+              return `<div style="padding:7px 9px; background:var(--bg-base); border:1px solid var(--border-bright); border-radius:9px;">
+                <span style="color:var(--text-muted);">${qShort[idx]}:</span> <strong>${p}%</strong> (${cnt})
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="insight-callout">${ftNote}</div>
+        `;
+
+        // 5. Intra-Session Visual Fatigue Drift (1st Half vs 2nd Half)
+        const h1Acc = c.firstHalfTotal > 0 ? Math.round((c.firstHalfHits / c.firstHalfTotal) * 100) : null;
+        const h2Acc = c.secondHalfTotal > 0 ? Math.round((c.secondHalfHits / c.secondHalfTotal) * 100) : null;
+        const h1Rt = c.firstHalfRtCount > 0 ? Math.round(c.firstHalfRtSum / c.firstHalfRtCount) : null;
+        const h2Rt = c.secondHalfRtCount > 0 ? Math.round(c.secondHalfRtSum / c.secondHalfRtCount) : null;
+        let fatigueNote = 'Complete multi-trial exercises to compare 1st-half vs. 2nd-half stamina.';
+        if (h1Acc !== null && h2Acc !== null) {
+          const drop = h1Acc - h2Acc;
+          fatigueNote = drop >= 10
+            ? `<strong>Fatigue Drop Detected (-${drop}% in 2nd half):</strong> Accuracy declines toward the end of sessions. Keep therapy blocks short (5–10 mins) with rest breaks.`
+            : `<strong>Steady Visual Endurance (${h1Acc}% → ${h2Acc}%):</strong> Minimal accuracy drift between the first and second halves of your sessions.`;
+        }
+        document.getElementById('fatigue-drift-box').innerHTML = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+            <div style="padding:8px 10px; background:var(--bg-base); border:1px solid var(--border-bright); border-radius:9px;">
+              <div class="section-label">1st Half of Session</div>
+              <div style="font-size:16px; font-weight:900; color:var(--cyan); margin-top:2px;">${h1Acc !== null ? h1Acc + '%' : '—'}</div>
+              <div style="color:var(--text-muted);">${h1Rt ? h1Rt + ' ms avg' : '—'}</div>
+            </div>
+            <div style="padding:8px 10px; background:var(--bg-base); border:1px solid var(--border-bright); border-radius:9px;">
+              <div class="section-label">2nd Half of Session</div>
+              <div style="font-size:16px; font-weight:900; color:var(--emerald); margin-top:2px;">${h2Acc !== null ? h2Acc + '%' : '—'}</div>
+              <div style="color:var(--text-muted);">${h2Rt ? h2Rt + ' ms avg' : '—'}</div>
+            </div>
+          </div>
+          <div class="insight-callout">${fatigueNote}</div>
+        `;
+
+        // 6. Structured Grid vs Unstructured Search Transfer Gap
+        const sAcc = c.structuredTotal > 0 ? Math.round((c.structuredHits / c.structuredTotal) * 100) : null;
+        const uAcc = c.unstructuredTotal > 0 ? Math.round((c.unstructuredHits / c.unstructuredTotal) * 100) : null;
+        let transferNote = 'Practice both Grid exercises and Scatter/ADL exercises to measure real-world transfer.';
+        if (sAcc !== null && uAcc !== null) {
+          const gap = sAcc - uAcc;
+          transferNote = gap >= 12
+            ? `<strong>Real-World Transfer Gap (-${gap}% on unstructured):</strong> Neat rows/columns are ${gap}% easier than scattered layouts. Emphasize Random Scatter and Functional Clutter (ADL).`
+            : `<strong>Strong Real-World Transfer (${sAcc}% Grid vs ${uAcc}% Scatter/ADL):</strong> Scanning strategies are carrying over effectively to unstructured visual environments.`;
+        }
+        document.getElementById('transfer-gap-box').innerHTML = `
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:12px;">
+            <div style="padding:8px 10px; background:var(--bg-base); border:1px solid var(--border-bright); border-radius:9px;">
+              <div class="section-label">Structured Grids</div>
+              <div style="font-size:16px; font-weight:900; color:var(--cyan); margin-top:2px;">${sAcc !== null ? sAcc + '%' : '—'}</div>
+              <div style="color:var(--text-muted);">${c.structuredHits}/${c.structuredTotal} hits</div>
+            </div>
+            <div style="padding:8px 10px; background:var(--bg-base); border:1px solid var(--border-bright); border-radius:9px;">
+              <div class="section-label">Unstructured / ADL</div>
+              <div style="font-size:16px; font-weight:900; color:var(--amber); margin-top:2px;">${uAcc !== null ? uAcc + '%' : '—'}</div>
+              <div style="color:var(--text-muted);">${c.unstructuredHits}/${c.unstructuredTotal} hits</div>
+            </div>
+          </div>
+          <div class="insight-callout">${transferNote}</div>
+        `;
+
+        // 7. Left vs Right Hemifield & Line Bisection
+        const bisAvg = this.data.bisectionBiases.length > 0
+          ? (this.data.bisectionBiases.reduce((a, b) => a + b, 0) / this.data.bisectionBiases.length).toFixed(1)
+          : null;
+        const bisDir = bisAvg === null ? 'No trials yet' : (Number(bisAvg) < -1.5 ? `${Math.abs(bisAvg)}% Left of center` : Number(bisAvg) > 1.5 ? `${bisAvg}% Right of center` : `${bisAvg}% (Centered)`);
+
+        document.getElementById('hemifield-bars').innerHTML = `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+              <span>Left Visual Field (Q1 + Q3)</span>
+              <strong>${leftAcc !== null ? leftAcc + '%' : '—'}</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${leftAcc || 0}%; background:var(--cyan);"></div></div>
+          </div>
+          <div style="margin-bottom:10px;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+              <span>Right Visual Field (Q2 + Q4)</span>
+              <strong>${rightAcc !== null ? rightAcc + '%' : '—'}</strong>
+            </div>
+            <div class="progress-track"><div class="progress-fill" style="width:${rightAcc || 0}%; background:var(--emerald);"></div></div>
+          </div>
+          <div style="font-size:12px; color:var(--text-muted); padding-top:4px;">
+            Line Bisection Mean Spatial Bias: <strong style="color:var(--amber);">${bisDir}</strong>
+          </div>
+        `;
+
+        // 8. Longitudinal Trend & Cue Dependency Chart
+        const trendBox = document.getElementById('trend-chart-box');
+        if (this.data.history.length === 0) {
+          trendBox.innerHTML = '<div style="font-size:12px; color:var(--text-muted); margin-top:8px;">Complete sessions to chart multi-session accuracy and Edge Anchor Cue dependency.</div>';
+        } else {
+          const ordered = [...this.data.history].reverse();
+          const barsHtml = ordered.map(h => {
+            const col = h.cueUsed ? 'var(--amber)' : 'var(--cyan)';
+            const tag = h.cueUsed ? 'CUE' : 'FREE';
+            return `
+              <div class="trend-col" title="${h.module}: ${h.acc}% (${tag})">
+                <span style="font-size:10px; font-weight:800;">${h.acc}%</span>
+                <div class="trend-bar" style="height:${Math.max(10, Math.round(h.acc * 0.72))}px; background:${col};"></div>
+                <span class="trend-tag" style="color:${col};">${tag}</span>
+              </div>
+            `;
+          }).join('');
+          trendBox.innerHTML = `<div class="trend-bars">${barsHtml}</div>`;
+        }
+
+        // 9. 12-Exercise Breakdown
+        document.getElementById('exercise-breakdown-list').innerHTML = EXERCISES.map(ex => {
+          const st = this.data.exerciseStats[ex.id];
+          const sched = this.getScheduleStatus(ex.id);
+          const avgAcc = st.sessions > 0 ? Math.round(st.totalAcc / st.sessions) + '%' : '—';
+          const avgRt = st.rtCount > 0 ? Math.round(st.rtSum / st.rtCount) + ' ms' : '—';
+          return `
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:9px 11px; background:var(--bg-base); border:1px solid var(--border-bright); border-radius:11px;">
+              <div>
+                <div style="font-size:13px; font-weight:800;">${ex.icon} ${ex.num}. ${ex.title}</div>
+                <div style="font-size:11px; color:var(--text-muted);">${sched.lastText} • ${sched.nextText}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; font-size:12px;">
+                <span>Sessions: <strong>${st.sessions}</strong></span>
+                <span>Avg: <strong style="color:var(--emerald);">${avgAcc}</strong></span>
+                <span>Speed: <strong style="color:var(--cyan);">${avgRt}</strong></span>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // 10. Recent Session Log
+        const histEl = document.getElementById('recent-history-list');
+        if (this.data.history.length === 0) {
+          histEl.innerHTML = '<div style="font-size:12px; color:var(--text-muted);">No completed sessions yet.</div>';
+        } else {
+          histEl.innerHTML = this.data.history.map(h => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 11px; background:var(--bg-base); border:1px solid var(--border-bright); border-radius:10px; font-size:12px;">
+              <div>
+                <strong>${h.module}</strong> <span style="color:var(--text-muted);">• ${h.detail}</span>
+              </div>
+              <div style="white-space:nowrap;">
+                <strong style="color:var(--emerald);">${h.acc}%</strong> • <span style="color:var(--text-muted);">${h.time}</span>
+              </div>
+            </div>
+          `).join('');
+        }
+      },
+
+      handleResetClick() {
+        const btn = document.getElementById('btn-reset-stats');
+        if (!this.resetConfirmArmed) {
+          this.resetConfirmArmed = true;
+          btn.textContent = 'Tap Again to Confirm Reset';
+          setTimeout(() => {
+            this.resetConfirmArmed = false;
+            if (btn) btn.textContent = 'Reset Analytics';
+          }, 3500);
+          return;
+        }
+        this.resetConfirmArmed = false;
+        btn.textContent = 'Reset Analytics';
+        this.data = this.defaultData();
+        this.saveData();
+        this.renderAnalysis();
+        this.renderHome();
+        this.showToast('All telemetry & schedule records reset.');
+      },
+
+      copyClinicalReport() {
+        const nowStr = this.formatSydneyTime(Date.now()) + ' (' + this.formatSydneyDate(Date.now()) + ')';
+        const c = this.data.clinical;
+        const lines = [
+          'NEUROSCAN CLINICAL VISUAL REHABILITATION REPORT',
+          `Generated: ${nowStr}`,
+          '================================================',
+          '1. 2x2 VISUAL QUADRANT ACCURACY & SPEED:'
+        ];
+        const qLabels = ['Q1 (Top-Left)', 'Q2 (Top-Right)', 'Q3 (Bottom-Left)', 'Q4 (Bottom-Right)'];
+        this.data.quadrants.forEach((q, i) => {
+          const acc = q.total > 0 ? Math.round((q.hits / q.total) * 100) + '%' : 'N/A';
+          const rt = q.rtCount > 0 ? Math.round(q.rtSum / q.rtCount) + 'ms' : 'N/A';
+          lines.push(`- ${qLabels[i]}: ${acc} (${q.hits}/${q.total}) | Mean RT: ${rt}`);
+        });
+
+        const h1Acc = c.firstHalfTotal > 0 ? Math.round((c.firstHalfHits / c.firstHalfTotal) * 100) + '%' : 'N/A';
+        const h2Acc = c.secondHalfTotal > 0 ? Math.round((c.secondHalfHits / c.secondHalfTotal) * 100) + '%' : 'N/A';
+        const sAcc = c.structuredTotal > 0 ? Math.round((c.structuredHits / c.structuredTotal) * 100) + '%' : 'N/A';
+        const uAcc = c.unstructuredTotal > 0 ? Math.round((c.unstructuredHits / c.unstructuredTotal) * 100) + '%' : 'N/A';
+
+        lines.push('------------------------------------------------');
+        lines.push('2. CLINICAL ERROR, FATIGUE & TRANSFER METRICS:');
+        lines.push(`- Omission Errors (Misses): ${c.omissions} | Commission Errors (False Taps): ${c.commissions}`);
+        lines.push(`- Search Initiation Starts (Q1/Q2/Q3/Q4): ${c.firstTapQuads.join(' / ')}`);
+        lines.push(`- Intra-Session Vigilance (1st Half vs 2nd Half): ${h1Acc} vs ${h2Acc}`);
+        lines.push(`- Structured Grid vs Unstructured/ADL Transfer: ${sAcc} vs ${uAcc}`);
+        lines.push('------------------------------------------------');
+        lines.push('3. 12-EXERCISE SCHEDULE & PERFORMANCE:');
+        EXERCISES.forEach(ex => {
+          const st = this.data.exerciseStats[ex.id];
+          const sched = this.getScheduleStatus(ex.id);
+          const avg = st.sessions > 0 ? Math.round(st.totalAcc / st.sessions) + '%' : 'N/A';
+          lines.push(`- ${ex.num}. ${ex.title}: ${st.sessions} sessions | Avg: ${avg} | ${sched.lastText} | ${sched.nextText}`);
+        });
+
+        const text = lines.join('\n');
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          this.showToast('Full clinical report copied to clipboard!');
+        } catch (e) {
+          this.showToast('Unable to copy report.');
+        }
+        document.body.removeChild(ta);
+      }
+    };
+
+    // ==================== 01: CANCELLATION MATRIX ====================
+    const cancelGame = {
+      pools: {
+        letters: { targets: ['E', 'F'], distractors: ['L', 'T', 'I', 'H', 'P'] },
+        bdpq: { targets: ['b', 'd'], distractors: ['p', 'q', 'h', 'n', 'o'] },
+        numbers: { targets: ['3', '8'], distractors: ['6', '9', '5', '2', '0'] },
+        bells: { targets: ['🔔', '★'], distractors: ['🏠', '🌳', '🚗', '🔑', '☂️'] },
+        mixed: { targets: ['A', '7'], distractors: ['4', 'H', '★', 'V', '1'] }
+      },
+      items: [],
+      targets: [],
+      foundCount: 0,
+      totalTargets: 0,
+      errors: 0,
+      startTime: 0,
+      lastHitTime: 0,
+      firstTapRecorded: false,
+
+      updateAnchor() {
+        const val = document.getElementById('cancel-anchor').value;
+        const bar = document.getElementById('cancel-anchor-bar');
+        if (val === 'off') {
+          bar.style.display = 'none';
+          return;
+        }
+        bar.style.display = 'block';
+        const [side, style, color] = val.split('-');
+        bar.className = `edge-anchor ${side} ${color} ${style === 'flash' ? 'flashing' : ''}`;
+      },
+
+      init() {
+        this.updateAnchor();
+        const layout = document.getElementById('cancel-layout').value;
+        const poolKey = document.getElementById('cancel-pool').value;
+        const numTargets = Number(document.getElementById('cancel-targets').value);
+        const pool = this.pools[poolKey];
+
+        this.targets = numTargets === 1 ? [pool.targets[0]] : [pool.targets[0], pool.targets[1]];
+        this.foundCount = 0;
+        this.errors = 0;
+        this.startTime = Date.now();
+        this.lastHitTime = this.startTime;
+        this.firstTapRecorded = false;
+
+        document.getElementById('cancel-target-prompt').textContent = `Find all: ${this.targets.join(' & ')}`;
+        document.getElementById('cancel-errors').textContent = 'Errors: 0';
+
+        const board = document.getElementById('cancel-board');
+        this.items = [];
+
+        if (layout.startsWith('grid')) {
+          const [, dims] = layout.split('-');
+          const [rows, cols] = dims.split('x').map(Number);
+          const count = rows * cols;
+          const targetTotal = Math.max(6, Math.round(count * 0.24));
+          const list = [];
+          for (let i = 0; i < targetTotal; i++) {
+            list.push({ char: this.targets[i % this.targets.length], isTarget: true });
+          }
+          while (list.length < count) {
+            const d = pool.distractors[Math.floor(Math.random() * pool.distractors.length)];
+            list.push({ char: d, isTarget: false });
+          }
+          list.sort(() => Math.random() - 0.5);
+
+          board.className = 'cancel-grid';
+          board.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+          board.innerHTML = '';
+
+          list.forEach((cell, idx) => {
+            const r = Math.floor(idx / cols);
+            const c = idx % cols;
+            const qIdx = (r < rows / 2 ? 0 : 2) + (c < cols / 2 ? 0 : 1);
+            const btn = document.createElement('button');
+            btn.className = 'cancel-cell';
+            btn.textContent = cell.char;
+            btn.onclick = () => this.tapItem(idx);
+            board.appendChild(btn);
+            this.items.push({ ...cell, found: false, qIdx, el: btn, sortOrder: idx, structure: 'structured' });
+          });
+        } else {
+          board.className = 'scatter-field';
+          board.style.gridTemplateColumns = '';
+          board.innerHTML = '';
+          const totalItems = 32;
+          const targetTotal = 8;
+          const placed = [];
+
+          for (let i = 0; i < totalItems; i++) {
+            const isTarget = i < targetTotal;
+            const char = isTarget
+              ? this.targets[i % this.targets.length]
+              : pool.distractors[Math.floor(Math.random() * pool.distractors.length)];
+
+            let x = 10, y = 10;
+            for (let tries = 0; tries < 60; tries++) {
+              x = 8 + Math.random() * 84;
+              y = 10 + Math.random() * 80;
+              const tooClose = placed.some(p => Math.hypot(p.x - x, p.y - y) < 11);
+              if (!tooClose) break;
+            }
+            placed.push({ x, y });
+            const qIdx = (y < 50 ? 0 : 2) + (x < 50 ? 0 : 1);
+            const btn = document.createElement('button');
+            btn.className = 'scatter-item';
+            btn.style.left = `${x}%`;
+            btn.style.top = `${y}%`;
+            btn.textContent = char;
+            const itemIdx = this.items.length;
+            btn.onclick = () => this.tapItem(itemIdx);
+            board.appendChild(btn);
+            this.items.push({ char, isTarget, found: false, qIdx, el: btn, sortOrder: Math.round(y / 15) * 100 + x, structure: 'unstructured' });
+          }
+        }
+
+        this.totalTargets = this.items.filter(x => x.isTarget).length;
+        this.updateProgress();
+      },
+
+      updateProgress() {
+        document.getElementById('cancel-progress').textContent = `Found: ${this.foundCount} / ${this.totalTargets}`;
+        const mode = document.getElementById('cancel-mode').value;
+        this.items.forEach(it => it.el.classList.remove('hint-next'));
+        if (mode === 'practice') {
+          const remaining = this.items.filter(x => x.isTarget && !x.found).sort((a, b) => a.sortOrder - b.sortOrder);
+          if (remaining.length > 0) remaining[0].el.classList.add('hint-next');
+        }
+      },
+
+      tapItem(idx) {
+        const it = this.items[idx];
+        if (!it || it.found) return;
+
+        const isFirst = !this.firstTapRecorded;
+        this.firstTapRecorded = true;
+        const half = this.foundCount < this.totalTargets / 2 ? 1 : 2;
+        const mode = document.getElementById('cancel-mode').value;
+
+        if (it.isTarget) {
+          if (mode === 'practice') {
+            const remaining = this.items.filter(x => x.isTarget && !x.found).sort((a, b) => a.sortOrder - b.sortOrder);
+            if (remaining[0] !== it) {
+              app.playMiss();
+              app.showToast('Practice Mode: Scan Left-to-Right, Top-to-Bottom (follow amber outline)');
+              return;
+            }
+          }
+          it.found = true;
+          it.el.classList.add('found');
+          it.el.classList.remove('hint-next');
+          this.foundCount += 1;
+          const now = Date.now();
+          app.recordQuadrant(it.qIdx, true, now - this.lastHitTime, {
+            isFirstTap: isFirst,
+            half,
+            structure: it.structure
+          });
+          this.lastHitTime = now;
+          app.playHit();
+          this.updateProgress();
+
+          if (this.foundCount >= this.totalTargets) {
+            const dur = Math.max(1, Math.round((now - this.startTime) / 1000));
+            const acc = Math.round((this.totalTargets / (this.totalTargets + this.errors)) * 100);
+            const anchorUsed = document.getElementById('cancel-anchor').value !== 'off';
+            app.completeExercise({
+              exId: 'cancel',
+              moduleName: 'Cancellation Matrix',
+              acc,
+              avgRtMs: Math.round((now - this.startTime) / this.totalTargets),
+              durationSec: dur,
+              cueUsed: anchorUsed,
+              detail: `${this.totalTargets} targets (${this.errors} errors)`,
+              summaryText: `Located all ${this.totalTargets} targets in ${dur}s with ${this.errors} false taps.`
+            });
+          }
+        } else {
+          this.errors += 1;
+          app.recordQuadrant(it.qIdx, false, null, {
+            errorType: 'commission',
+            isFirstTap: isFirst,
+            half,
+            structure: it.structure
+          });
+          app.playMiss();
+          it.el.classList.add('wrong');
+          setTimeout(() => it.el.classList.remove('wrong'), 350);
+          document.getElementById('cancel-errors').textContent = `Errors: ${this.errors}`;
+        }
+      }
+    };
+
+    // ==================== 02: SACCADES & SMOOTH PURSUIT ====================
+    const saccadeGame = {
+      animId: null,
+      trial: 0,
+      maxTrials: 12,
+      target: { x: 0.5, y: 0.5, qIdx: 0 },
+      spawnTime: 0,
+      rts: [],
+      pursuitStart: 0,
+
+      start() {
+        if (this.animId) cancelAnimationFrame(this.animId);
+        const canvas = document.getElementById('saccade-canvas');
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width || 600;
+        canvas.height = rect.height || 340;
+        const ctx = canvas.getContext('2d');
+        const mode = document.getElementById('saccade-mode').value;
+        const speed = Number(document.getElementById('saccade-speed').value);
+
+        if (mode === 'jumps') {
+          this.trial = 0;
+          this.rts = [];
+          document.getElementById('saccade-status').textContent = 'Tap the cyan target orb each time it jumps!';
+          this.nextJump(canvas, ctx);
+          canvas.onclick = (e) => {
+            const r = canvas.getBoundingClientRect();
+            const px = e.clientX - r.left;
+            const py = e.clientY - r.top;
+            const dist = Math.hypot(px - this.target.x * canvas.width, py - this.target.y * canvas.height);
+            if (dist <= 48) {
+              const rt = Date.now() - this.spawnTime;
+              this.rts.push(rt);
+              app.recordQuadrant(this.target.qIdx, true, rt, {
+                half: this.trial <= 6 ? 1 : 2,
+                structure: 'unstructured'
+              });
+              app.playHit();
+              this.nextJump(canvas, ctx);
+            } else {
+              app.playMiss();
+            }
+          };
+        } else {
+          canvas.onclick = null;
+          this.pursuitStart = Date.now();
+          const durationMs = 20000;
+          document.getElementById('saccade-status').textContent = 'Follow the glowing cyan orb smoothly with your eyes only (20s)...';
+
+          const loop = () => {
+            const elapsed = Date.now() - this.pursuitStart;
+            const rem = Math.max(0, Math.ceil((durationMs - elapsed) / 1000));
+            document.getElementById('saccade-counter').textContent = `Time Left: ${rem}s`;
+
+            const t = (elapsed / 1000) * speed;
+            let nx = 0.5, ny = 0.5;
+            if (mode === 'horizontal') {
+              nx = 0.5 + 0.4 * Math.sin(t * 1.6);
+              ny = 0.5;
+            } else if (mode === 'figure8') {
+              nx = 0.5 + 0.4 * Math.sin(t * 1.3);
+              ny = 0.5 + 0.34 * Math.sin(t * 2.6);
+            } else {
+              const phase = (t * 0.45) % 4;
+              if (phase < 1) { nx = 0.12 + 0.76 * phase; ny = 0.16; }
+              else if (phase < 2) { nx = 0.88; ny = 0.16 + 0.68 * (phase - 1); }
+              else if (phase < 3) { nx = 0.88 - 0.76 * (phase - 2); ny = 0.84; }
+              else { nx = 0.12; ny = 0.84 - 0.68 * (phase - 3); }
+            }
+
+            ctx.fillStyle = '#090D16';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = '#1E293B';
+            ctx.beginPath();
+            ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height);
+            ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.stroke();
+
+            ctx.fillStyle = '#38BDF8';
+            ctx.beginPath();
+            ctx.arc(nx * canvas.width, ny * canvas.height, 18, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (elapsed < durationMs) {
+              this.animId = requestAnimationFrame(loop);
+            } else {
+              [0, 1, 2, 3].forEach(q => app.recordQuadrant(q, true, null, { structure: 'structured' }));
+              app.completeExercise({
+                exId: 'saccades',
+                moduleName: 'Smooth Pursuit Tracking',
+                acc: 100,
+                avgRtMs: null,
+                durationSec: 20,
+                detail: `20s ${mode} pursuit`,
+                summaryText: `Completed 20-second ${mode} smooth pursuit oculomotor session.`
+              });
+            }
+          };
+          loop();
+        }
+      },
+
+      nextJump(canvas, ctx) {
+        if (this.trial >= this.maxTrials) {
+          const avgRt = Math.round(this.rts.reduce((a, b) => a + b, 0) / this.rts.length);
+          app.completeExercise({
+            exId: 'saccades',
+            moduleName: 'Saccadic Jumps',
+            acc: 100,
+            avgRtMs: avgRt,
+            durationSec: Math.max(1, Math.round(this.rts.reduce((a, b) => a + b, 0) / 1000)),
+            detail: `12 jumps • Avg ${avgRt}ms`,
+            summaryText: `Completed 12 hemifield saccadic jumps with a mean reaction speed of ${avgRt} ms.`
+          });
+          return;
+        }
+        this.trial += 1;
+        document.getElementById('saccade-counter').textContent = `Trial: ${this.trial} / ${this.maxTrials}`;
+
+        const qIdx = (this.trial - 1) % 4;
+        const xBase = (qIdx === 0 || qIdx === 2) ? 0.14 : 0.58;
+        const yBase = (qIdx === 0 || qIdx === 1) ? 0.18 : 0.58;
+        this.target = {
+          x: xBase + Math.random() * 0.28,
+          y: yBase + Math.random() * 0.26,
+          qIdx
+        };
+        this.spawnTime = Date.now();
+
+        ctx.fillStyle = '#090D16';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.strokeStyle = '#1E293B';
+        ctx.beginPath();
+        ctx.moveTo(canvas.width / 2, 0); ctx.lineTo(canvas.width / 2, canvas.height);
+        ctx.moveTo(0, canvas.height / 2); ctx.lineTo(canvas.width, canvas.height / 2);
+        ctx.stroke();
+
+        ctx.fillStyle = '#38BDF8';
+        ctx.beginPath();
+        ctx.arc(this.target.x * canvas.width, this.target.y * canvas.height, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    // ==================== 03: ANCHORED READING RETURN ====================
+    const readingGame = {
+      passages: [
+        { target: 'BLUE', rows: [
+          ['MORNING', 'BLUE', 'SKY', 'OVER', 'HARBOUR'],
+          ['FRESH', 'COFFEE', 'AND', 'BLUE', 'BERRIES'],
+          ['CLEAR', 'OCEAN', 'WAVES', 'TURN', 'BLUE'],
+          ['BLUE', 'LANTERN', 'LIGHTS', 'THE', 'PATH']
+        ]},
+        { target: 'STAR', rows: [
+          ['BRIGHT', 'EVENING', 'STAR', 'SHINES', 'HIGH'],
+          ['FOLLOW', 'THE', 'NORTH', 'STAR', 'HOME'],
+          ['STAR', 'LIGHT', 'COVERS', 'QUIET', 'HILLS'],
+          ['SILVER', 'CLOUD', 'HIDES', 'ONE', 'STAR']
+        ]}
+      ],
+      unlockedRows: [],
+      foundCount: 0,
+      totalTargets: 0,
+      startTime: 0,
+
+      init() {
+        const side = document.getElementById('read-side').value;
+        const p = this.passages[Math.floor(Math.random() * this.passages.length)];
+        this.unlockedRows = [false, false, false, false];
+        this.foundCount = 0;
+        this.totalTargets = p.rows.flat().filter(w => w === p.target).length;
+        this.startTime = Date.now();
+
+        document.getElementById('read-target-word').textContent = `Tap ANCHOR on each row, then tap all: ${p.target}`;
+        document.getElementById('read-progress').textContent = `Found: 0 / ${this.totalTargets}`;
+
+        const arena = document.getElementById('reading-arena');
+        arena.innerHTML = p.rows.map((words, rIdx) => `
+          <div class="reading-row ${side === 'right' ? 'reverse' : ''}" id="read-row-${rIdx}">
+            <button class="anchor-btn flashing" id="anchor-btn-${rIdx}" onclick="readingGame.unlockRow(${rIdx})">ANCHOR</button>
+            <div class="word-chips">
+              ${words.map((w, wIdx) => `
+                <button class="word-chip locked" id="wchip-${rIdx}-${wIdx}" onclick="readingGame.tapWord(${rIdx}, ${wIdx}, '${w}', '${p.target}')">${w}</button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('');
+      },
+
+      unlockRow(rIdx) {
+        if (this.unlockedRows[rIdx]) return;
+        this.unlockedRows[rIdx] = true;
+        app.playHit();
+        const ab = document.getElementById(`anchor-btn-${rIdx}`);
+        ab.classList.remove('flashing');
+        ab.classList.add('unlocked');
+        ab.textContent = 'READY ✓';
+        document.querySelectorAll(`#read-row-${rIdx} .word-chip`).forEach(c => c.classList.remove('locked'));
+      },
+
+      tapWord(rIdx, wIdx, word, target) {
+        if (!this.unlockedRows[rIdx]) {
+          app.playMiss();
+          app.showToast('Tap the pulsing ANCHOR bar on that line first!');
+          return;
+        }
+        const chip = document.getElementById(`wchip-${rIdx}-${wIdx}`);
+        if (chip.classList.contains('found')) return;
+        const qIdx = (rIdx < 2 ? 0 : 2) + (wIdx < 2 ? 0 : 1);
+
+        if (word === target) {
+          chip.classList.add('found');
+          this.foundCount += 1;
+          app.recordQuadrant(qIdx, true, null, { half: rIdx < 2 ? 1 : 2, structure: 'structured' });
+          app.playHit();
+          document.getElementById('read-progress').textContent = `Found: ${this.foundCount} / ${this.totalTargets}`;
+          if (this.foundCount >= this.totalTargets) {
+            const dur = Math.max(1, Math.round((Date.now() - this.startTime) / 1000));
+            app.completeExercise({
+              exId: 'reading',
+              moduleName: 'Anchored Reading Return',
+              acc: 100,
+              avgRtMs: null,
+              durationSec: dur,
+              cueUsed: true,
+              detail: `4 lines anchored (${dur}s)`,
+              summaryText: `Anchored all 4 lines and located every "${target}" target in ${dur}s.`
+            });
+          }
+        } else {
+          app.recordQuadrant(qIdx, false, null, { errorType: 'commission', half: rIdx < 2 ? 1 : 2, structure: 'structured' });
+          app.playMiss();
+        }
+      }
+    };
+
+    // ==================== 04: PERIPHERAL QUADRANT FLASH (UFOV) ====================
+    const ufovGame = {
+      trial: 0,
+      maxTrials: 10,
+      activeQuad: -1,
+      waitingInput: false,
+      hits: 0,
+      flashTime: 0,
+      rts: [],
+      timer: null,
+
+      resetUI() {
+        clearTimeout(this.timer);
+        this.trial = 0;
+        this.waitingInput = false;
+        document.querySelectorAll('.ufov-quad').forEach(b => b.textContent = '');
+        document.getElementById('ufov-progress').textContent = 'Trial: 0 / 10';
+        document.getElementById('ufov-prompt').textContent = 'Press Start 10 Flashes, then keep eyes on center +';
+      },
+
+      start() {
+        this.resetUI();
+        this.hits = 0;
+        this.rts = [];
+        this.nextTrial();
+      },
+
+      nextTrial() {
+        if (this.trial >= this.maxTrials) {
+          const acc = Math.round((this.hits / this.maxTrials) * 100);
+          const avgRt = this.rts.length ? Math.round(this.rts.reduce((a, b) => a + b, 0) / this.rts.length) : null;
+          app.completeExercise({
+            exId: 'ufov',
+            moduleName: 'Peripheral Flash (UFOV)',
+            acc,
+            avgRtMs: avgRt,
+            durationSec: 15,
+            detail: `${this.hits}/10 detected`,
+            summaryText: `Detected ${this.hits} of 10 peripheral quadrant flashes (${acc}% accuracy).`
+          });
+          return;
+        }
+        this.trial += 1;
+        this.waitingInput = false;
+        document.getElementById('ufov-progress').textContent = `Trial: ${this.trial} / ${this.maxTrials}`;
+        document.getElementById('ufov-prompt').textContent = 'Focus on center + ...';
+
+        const dur = Number(document.getElementById('ufov-duration').value);
+        this.timer = setTimeout(() => {
+          this.activeQuad = Math.floor(Math.random() * 4);
+          const quads = document.querySelectorAll('.ufov-quad');
+          quads[this.activeQuad].textContent = '★';
+          this.flashTime = Date.now();
+          this.waitingInput = true;
+          setTimeout(() => {
+            quads[this.activeQuad].textContent = '';
+            document.getElementById('ufov-prompt').textContent = 'Tap the quadrant where ★ appeared!';
+          }, dur);
+        }, 750);
+      },
+
+      pick(qIdx) {
+        if (!this.waitingInput) return;
+        this.waitingInput = false;
+        const rt = Date.now() - this.flashTime;
+        const half = this.trial <= 5 ? 1 : 2;
+        if (qIdx === this.activeQuad) {
+          this.hits += 1;
+          this.rts.push(rt);
+          app.recordQuadrant(this.activeQuad, true, rt, { half, structure: 'structured' });
+          app.playHit();
+        } else {
+          app.recordQuadrant(this.activeQuad, false, null, { errorType: 'omission', half, structure: 'structured' });
+          app.playMiss();
+        }
+        this.nextTrial();
+      }
+    };
+
+    // ==================== 05: ALTERNATING TRAIL MAKING ====================
+    const trailGame = {
+      nodes: [],
+      step: 0,
+      errors: 0,
+      startTime: 0,
+      lastStepTime: 0,
+
+      init() {
+        const mode = document.getElementById('trail-mode').value;
+        const seq = mode === 'num'
+          ? ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10']
+          : ['1', 'A', '2', 'B', '3', 'C', '4', 'D', '5', 'E'];
+        const distractors = mode === 'clutter' ? ['X', '9', 'Z', '8'] : [];
+
+        this.step = 0;
+        this.errors = 0;
+        this.startTime = Date.now();
+        this.lastStepTime = this.startTime;
+        this.nodes = [];
+
+        document.getElementById('trail-next').textContent = `Next Target: ${seq[0]}`;
+        document.getElementById('trail-progress').textContent = `Step: 0 / ${seq.length}`;
+        document.getElementById('trail-errors').textContent = 'Errors: 0';
+
+        const field = document.getElementById('trail-field');
+        field.querySelectorAll('.trail-node').forEach(n => n.remove());
+
+        const allLabels = [
+          ...seq.map((label, idx) => ({ label, seqIdx: idx })),
+          ...distractors.map(label => ({ label, seqIdx: -1 }))
+        ];
+
+        const placed = [];
+        allLabels.forEach(item => {
+          let x = 15, y = 15;
+          for (let tries = 0; tries < 70; tries++) {
+            x = 10 + Math.random() * 80;
+            y = 12 + Math.random() * 76;
+            if (!placed.some(p => Math.hypot(p.x - x, p.y - y) < 14)) break;
+          }
+          placed.push({ x, y });
+          const qIdx = (y < 50 ? 0 : 2) + (x < 50 ? 0 : 1);
+          const btn = document.createElement('button');
+          btn.className = 'trail-node';
+          btn.style.left = `${x}%`;
+          btn.style.top = `${y}%`;
+          btn.textContent = item.label;
+          btn.onclick = () => this.tapNode(item.seqIdx, x, y, qIdx, btn);
+          field.appendChild(btn);
+          this.nodes.push({ ...item, x, y, qIdx, el: btn });
+        });
+        this.redrawLines();
+      },
+
+      redrawLines() {
+        const svg = document.getElementById('trail-svg');
+        svg.innerHTML = '';
+        if (document.getElementById('trail-lines').value === 'off') return;
+        const doneNodes = this.nodes.filter(n => n.seqIdx >= 0 && n.seqIdx < this.step).sort((a, b) => a.seqIdx - b.seqIdx);
+        for (let i = 1; i < doneNodes.length; i++) {
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', `${doneNodes[i - 1].x}%`);
+          line.setAttribute('y1', `${doneNodes[i - 1].y}%`);
+          line.setAttribute('x2', `${doneNodes[i].x}%`);
+          line.setAttribute('y2', `${doneNodes[i].y}%`);
+          line.setAttribute('stroke', '#10B981');
+          line.setAttribute('stroke-width', '2.5');
+          svg.appendChild(line);
+        }
+      },
+
+      tapNode(seqIdx, x, y, qIdx, btn) {
+        const totalSteps = 10;
+        const half = this.step < 5 ? 1 : 2;
+        if (seqIdx === this.step) {
+          btn.classList.add('done');
+          const now = Date.now();
+          app.recordQuadrant(qIdx, true, now - this.lastStepTime, { half, structure: 'unstructured' });
+          this.lastStepTime = now;
+          app.playHit();
+          this.step += 1;
+          this.redrawLines();
+          document.getElementById('trail-progress').textContent = `Step: ${this.step} / ${totalSteps}`;
+
+          const nextNode = this.nodes.find(n => n.seqIdx === this.step);
+          document.getElementById('trail-next').textContent = nextNode ? `Next Target: ${nextNode.label}` : 'Complete!';
+
+          if (this.step >= totalSteps) {
+            const dur = Math.max(1, Math.round((now - this.startTime) / 1000));
+            const acc = Math.round((totalSteps / (totalSteps + this.errors)) * 100);
+            app.completeExercise({
+              exId: 'trails',
+              moduleName: 'Alternating Trail Making',
+              acc,
+              avgRtMs: Math.round((now - this.startTime) / totalSteps),
+              durationSec: dur,
+              detail: `10 steps in ${dur}s (${this.errors} errors)`,
+              summaryText: `Completed the 10-step trail in ${dur}s with ${this.errors} sequence errors.`
+            });
+          }
+        } else {
+          this.errors += 1;
+          app.recordQuadrant(qIdx, false, null, { errorType: 'commission', half, structure: 'unstructured' });
+          app.playMiss();
+          document.getElementById('trail-errors').textContent = `Errors: ${this.errors}`;
+        }
+      }
+    };
+
+    // ==================== 06: MULTIPLE-OBJECT TRACKING ====================
+    const motGame = {
+      animId: null,
+      orbs: [],
+      phase: 'idle',
+      picked: 0,
+      targetCount: 2,
+
+      resetUI() {
+        if (this.animId) cancelAnimationFrame(this.animId);
+        this.phase = 'idle';
+        const count = Number(document.getElementById('mot-count').value);
+        document.getElementById('mot-status').textContent = 'Press Start 5s Shuffle to highlight target orbs.';
+        document.getElementById('mot-picks').textContent = `Selected: 0 / ${count}`;
+        document.getElementById('mot-field').innerHTML = '';
+      },
+
+      start() {
+        if (this.animId) cancelAnimationFrame(this.animId);
+        this.targetCount = Number(document.getElementById('mot-count').value);
+        this.picked = 0;
+        this.phase = 'memorize';
+        document.getElementById('mot-picks').textContent = `Selected: 0 / ${this.targetCount}`;
+        document.getElementById('mot-status').textContent = 'Memorize the glowing cyan target orbs...';
+
+        const field = document.getElementById('mot-field');
+        field.innerHTML = '';
+        this.orbs = [];
+
+        for (let i = 0; i < 7; i++) {
+          const isTarget = i < this.targetCount;
+          const x = 15 + (i % 4) * 22;
+          const y = 25 + Math.floor(i / 4) * 45;
+          const angle = Math.random() * Math.PI * 2;
+          const el = document.createElement('button');
+          el.className = `mot-orb ${isTarget ? 'highlight' : ''}`;
+          el.style.left = `${x}%`;
+          el.style.top = `${y}%`;
+          el.textContent = '●';
+          el.onclick = () => this.pickOrb(i);
+          field.appendChild(el);
+          this.orbs.push({ x, y, vx: Math.cos(angle) * 0.34, vy: Math.sin(angle) * 0.42, isTarget, picked: false, el });
+        }
+
+        setTimeout(() => {
+          this.phase = 'moving';
+          this.orbs.forEach(o => o.el.classList.remove('highlight'));
+          document.getElementById('mot-status').textContent = 'Track the moving orbs with your eyes...';
+          const moveStart = Date.now();
+          const loop = () => {
+            this.orbs.forEach(o => {
+              o.x += o.vx;
+              o.y += o.vy;
+              if (o.x < 8 || o.x > 92) o.vx *= -1;
+              if (o.y < 10 || o.y > 90) o.vy *= -1;
+              o.el.style.left = `${o.x}%`;
+              o.el.style.top = `${o.y}%`;
+            });
+            if (Date.now() - moveStart < 5000) {
+              this.animId = requestAnimationFrame(loop);
+            } else {
+              this.phase = 'recall';
+              document.getElementById('mot-status').textContent = `Tap the ${this.targetCount} original target orb(s)!`;
+            }
+          };
+          loop();
+        }, 1600);
+      },
+
+      pickOrb(idx) {
+        if (this.phase !== 'recall') return;
+        const o = this.orbs[idx];
+        if (o.picked) return;
+        o.picked = true;
+        this.picked += 1;
+        const qIdx = (o.y < 50 ? 0 : 2) + (o.x < 50 ? 0 : 1);
+
+        if (o.isTarget) {
+          o.el.classList.add('picked-ok');
+          app.recordQuadrant(qIdx, true, null, { structure: 'unstructured' });
+          app.playHit();
+        } else {
+          o.el.classList.add('picked-bad');
+          app.recordQuadrant(qIdx, false, null, { errorType: 'commission', structure: 'unstructured' });
+          app.playMiss();
+        }
+        document.getElementById('mot-picks').textContent = `Selected: ${this.picked} / ${this.targetCount}`;
+
+        if (this.picked >= this.targetCount) {
+          this.phase = 'done';
+          const correct = this.orbs.filter(x => x.isTarget && x.picked).length;
+          const acc = Math.round((correct / this.targetCount) * 100);
+          app.completeExercise({
+            exId: 'mot',
+            moduleName: 'Multiple-Object Tracking',
+            acc,
+            avgRtMs: null,
+            durationSec: 7,
+            detail: `${correct}/${this.targetCount} targets tracked`,
+            summaryText: `Tracked ${correct} of ${this.targetCount} moving targets across the visual field.`
+          });
+        }
+      }
+    };
+
+    // ==================== 07: SPATIAL MEMORY MATRIX ====================
+    const memoryGame = {
+      round: 1,
+      maxRounds: 5,
+      pattern: [],
+      userPicks: [],
+      accepting: false,
+      totalHits: 0,
+      totalTargets: 0,
+      timer: null,
+
+      startRound(resetAll = false) {
+        clearTimeout(this.timer);
+        if (resetAll || this.round > this.maxRounds) {
+          this.round = 1;
+          this.totalHits = 0;
+          this.totalTargets = 0;
+        }
+        const size = Number(document.getElementById('mem-size').value);
+        document.getElementById('mem-round').textContent = `Round: ${this.round} / ${this.maxRounds}`;
+        document.getElementById('mem-status').textContent = 'Memorize the highlighted cyan tiles...';
+
+        const indices = Array.from({ length: 16 }, (_, i) => i).sort(() => Math.random() - 0.5);
+        this.pattern = indices.slice(0, size);
+        this.userPicks = [];
+        this.accepting = false;
+
+        const grid = document.getElementById('mem-grid');
+        grid.innerHTML = Array.from({ length: 16 }, (_, idx) => {
+          const lit = this.pattern.includes(idx) ? 'lit' : '';
+          return `<button class="mem-tile ${lit}" id="mtile-${idx}" onclick="memoryGame.pickTile(${idx})"></button>`;
+        }).join('');
+
+        this.timer = setTimeout(() => {
+          document.querySelectorAll('.mem-tile').forEach(t => t.classList.remove('lit'));
+          this.accepting = true;
+          document.getElementById('mem-status').textContent = `Tap the ${size} squares that were lit!`;
+        }, 1500);
+      },
+
+      pickTile(idx) {
+        if (!this.accepting || this.userPicks.includes(idx)) return;
+        this.userPicks.push(idx);
+        const r = Math.floor(idx / 4);
+        const c = idx % 4;
+        const qIdx = (r < 2 ? 0 : 2) + (c < 2 ? 0 : 1);
+        const el = document.getElementById(`mtile-${idx}`);
+        const half = this.round <= 2 ? 1 : 2;
+
+        if (this.pattern.includes(idx)) {
+          el.classList.add('correct');
+          this.totalHits += 1;
+          app.recordQuadrant(qIdx, true, null, { half, structure: 'structured' });
+          app.playHit();
+        } else {
+          el.classList.add('wrong');
+          app.recordQuadrant(qIdx, false, null, { errorType: 'omission', half, structure: 'structured' });
+          app.playMiss();
+        }
+
+        if (this.userPicks.length >= this.pattern.length) {
+          this.accepting = false;
+          this.totalTargets += this.pattern.length;
+          if (this.round < this.maxRounds) {
+            this.round += 1;
+            setTimeout(() => this.startRound(false), 650);
+          } else {
+            const acc = Math.round((this.totalHits / this.totalTargets) * 100);
+            this.round = 1;
+            app.completeExercise({
+              exId: 'memory',
+              moduleName: 'Spatial Memory Matrix',
+              acc,
+              avgRtMs: null,
+              durationSec: 18,
+              detail: `${this.totalHits}/${this.totalTargets} tiles recalled`,
+              summaryText: `Recalled ${this.totalHits} of ${this.totalTargets} spatial tiles across 5 rounds.`
+            });
+          }
+        }
+      }
+    };
+
+    // ==================== 08: FUNCTIONAL CLUTTER (ADL) ====================
+    const adlGame = {
+      scenarios: {
+        menu: {
+          tasks: [
+            { prompt: 'Tap the price of Tomato Soup', targetId: 'soup-price' },
+            { prompt: 'Tap the Grilled Salmon main dish', targetId: 'salmon-item' },
+            { prompt: 'Tap the Herbal Tea beverage', targetId: 'tea-item' },
+            { prompt: 'Tap the price of Berry Tart', targetId: 'tart-price' }
+          ],
+          items: [
+            { id: 'soup-item', label: 'Tomato Soup', sub: 'Starter', q: 0 },
+            { id: 'soup-price', label: '$8.50', sub: 'Soup Price', q: 1 },
+            { id: 'salmon-item', label: 'Grilled Salmon', sub: 'Main Course', q: 0 },
+            { id: 'salmon-price', label: '$24.00', sub: 'Salmon Price', q: 1 },
+            { id: 'tea-item', label: 'Herbal Tea', sub: 'Beverage', q: 2 },
+            { id: 'tea-price', label: '$4.50', sub: 'Tea Price', q: 3 },
+            { id: 'tart-item', label: 'Berry Tart', sub: 'Dessert', q: 2 },
+            { id: 'tart-price', label: '$9.00', sub: 'Tart Price', q: 3 }
+          ]
+        },
+        meds: {
+          tasks: [
+            { prompt: 'Tap the Morning Dose instruction', targetId: 'dose-am' },
+            { prompt: 'Tap the Expiry Date', targetId: 'exp-date' },
+            { prompt: 'Tap the Refills Remaining count', targetId: 'refills' },
+            { prompt: 'Tap the Storage Warning', targetId: 'storage' }
+          ],
+          items: [
+            { id: 'drug-name', label: 'Atorvastatin 20mg', sub: '30 Tablets', q: 0 },
+            { id: 'exp-date', label: 'EXP: 11/2027', sub: 'Batch #402', q: 1 },
+            { id: 'dose-am', label: 'Take 1 Tablet Morning', sub: 'With Water', q: 0 },
+            { id: 'refills', label: '2 Refills Left', sub: 'Pharmacy', q: 1 },
+            { id: 'storage', label: 'Store Below 25°C', sub: 'Dry Place', q: 2 },
+            { id: 'doctor', label: 'Dr. S. Patel', sub: 'Prescriber', q: 3 }
+          ]
+        },
+        calendar: {
+          tasks: [
+            { prompt: 'Tap Tuesday 10:00 AM Physio', targetId: 'tue-10' },
+            { prompt: 'Tap Thursday 2:30 PM Eye Clinic', targetId: 'thu-2' },
+            { prompt: 'Tap Wednesday 1:00 PM Lunch', targetId: 'wed-1' },
+            { prompt: 'Tap Friday 9:00 AM Blood Test', targetId: 'fri-9' }
+          ],
+          items: [
+            { id: 'mon-9', label: 'Mon 9:00 AM', sub: 'GP Checkup', q: 0 },
+            { id: 'thu-2', label: 'Thu 2:30 PM', sub: 'Eye Clinic', q: 1 },
+            { id: 'tue-10', label: 'Tue 10:00 AM', sub: 'Physiotherapy', q: 0 },
+            { id: 'fri-9', label: 'Fri 9:00 AM', sub: 'Blood Test', q: 1 },
+            { id: 'wed-1', label: 'Wed 1:00 PM', sub: 'Cafe Lunch', q: 2 },
+            { id: 'sat-11', label: 'Sat 11:00 AM', sub: 'Family Visit', q: 3 }
+          ]
+        }
+      },
+      step: 0,
+      errors: 0,
+      startTime: 0,
+
+      init() {
+        const key = document.getElementById('adl-scenario').value;
+        const sc = this.scenarios[key];
+        this.step = 0;
+        this.errors = 0;
+        this.startTime = Date.now();
+
+        document.getElementById('adl-prompt').textContent = `Task 1/4: ${sc.tasks[0].prompt}`;
+        document.getElementById('adl-progress').textContent = 'Completed: 0 / 4';
+
+        const board = document.getElementById('adl-board');
+        board.innerHTML = `<div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          ${sc.items.map(it => `
+            <button onclick="adlGame.pick('${it.id}', ${it.q})" style="min-height:66px; padding:12px; border-radius:12px; background:var(--bg-elevated); border:1px solid var(--border-bright); color:var(--text-main); text-align:left;">
+              <div style="font-size:14px; font-weight:800;">${it.label}</div>
+              <div style="font-size:11px; color:var(--text-muted); margin-top:2px;">${it.sub}</div>
+            </button>
+          `).join('')}
+        </div>`;
+      },
+
+      pick(itemId, qIdx) {
+        const key = document.getElementById('adl-scenario').value;
+        const sc = this.scenarios[key];
+        const task = sc.tasks[this.step];
+        if (!task) return;
+        const half = this.step < 2 ? 1 : 2;
+
+        if (itemId === task.targetId) {
+          app.recordQuadrant(qIdx, true, null, { half, structure: 'unstructured' });
+          app.playHit();
+          this.step += 1;
+          document.getElementById('adl-progress').textContent = `Completed: ${this.step} / 4`;
+          if (this.step >= sc.tasks.length) {
+            const dur = Math.max(1, Math.round((Date.now() - this.startTime) / 1000));
+            const acc = Math.round((4 / (4 + this.errors)) * 100);
+            app.completeExercise({
+              exId: 'adl',
+              moduleName: 'Functional Clutter (ADL)',
+              acc,
+              avgRtMs: null,
+              durationSec: dur,
+              detail: `${key} scenario (${dur}s)`,
+              summaryText: `Completed all 4 real-world visual search tasks in ${dur}s.`
+            });
+          } else {
+            document.getElementById('adl-prompt').textContent = `Task ${this.step + 1}/4: ${sc.tasks[this.step].prompt}`;
+          }
+        } else {
+          this.errors += 1;
+          app.recordQuadrant(qIdx, false, null, { errorType: 'commission', half, structure: 'unstructured' });
+          app.playMiss();
+        }
+      }
+    };
+
+    // ==================== 09: LINE BISECTION CENTERING ====================
+    const bisectionGame = {
+      trial: 1,
+      maxTrials: 8,
+      biases: [],
+
+      start() {
+        this.trial = 1;
+        this.biases = [];
+        document.getElementById('bisect-bias').textContent = 'Mean Bias: 0.0%';
+        this.setupTrial();
+      },
+
+      setupTrial() {
+        document.getElementById('bisect-trial').textContent = `Trial: ${this.trial} / ${this.maxTrials}`;
+        document.getElementById('bisect-feedback').textContent = 'Tap the exact horizontal midpoint of the bar';
+        document.getElementById('bisect-true-mark').style.display = 'none';
+        document.getElementById('bisect-user-mark').style.display = 'none';
+
+        const wrap = document.getElementById('bisect-bar-wrap');
+        const widths = ['62%', '78%', '88%', '70%'];
+        const offsets = ['-8%', '10%', '0%', '-12%'];
+        wrap.style.width = widths[(this.trial - 1) % widths.length];
+        wrap.style.marginLeft = offsets[(this.trial - 1) % offsets.length];
+
+        wrap.onclick = (e) => {
+          const rect = wrap.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+          const biasPct = (ratio - 0.5) * 100;
+          this.biases.push(biasPct);
+          app.data.bisectionBiases.push(Number(biasPct.toFixed(1)));
+          app.data.bisectionBiases = app.data.bisectionBiases.slice(-40);
+
+          const isCentered = Math.abs(biasPct) <= 6;
+          app.recordQuadrant(biasPct < 0 ? 0 : 1, isCentered, null, {
+            half: this.trial <= 4 ? 1 : 2,
+            structure: 'structured'
+          });
+          isCentered ? app.playHit() : app.playMiss();
+
+          const userMark = document.getElementById('bisect-user-mark');
+          userMark.style.left = `${ratio * 100}%`;
+          userMark.style.display = 'block';
+          document.getElementById('bisect-true-mark').style.display = 'block';
+
+          const mean = this.biases.reduce((a, b) => a + b, 0) / this.biases.length;
+          document.getElementById('bisect-bias').textContent = `Mean Bias: ${mean.toFixed(1)}%`;
+          document.getElementById('bisect-feedback').textContent =
+            Math.abs(biasPct) < 1.5 ? 'Dead center!' : `${Math.abs(biasPct).toFixed(1)}% ${biasPct < 0 ? 'Left' : 'Right'} of true center`;
+
+          wrap.onclick = null;
+          setTimeout(() => {
+            if (this.trial < this.maxTrials) {
+              this.trial += 1;
+              this.setupTrial();
+            } else {
+              const absAvg = this.biases.reduce((a, b) => a + Math.abs(b), 0) / this.biases.length;
+              const acc = Math.max(0, Math.round(100 - absAvg * 2.5));
+              app.completeExercise({
+                exId: 'bisection',
+                moduleName: 'Line Bisection Centering',
+                acc,
+                avgRtMs: null,
+                durationSec: 16,
+                detail: `Mean bias ${mean.toFixed(1)}%`,
+                summaryText: `Completed 8 line bisection trials with a mean directional bias of ${mean.toFixed(1)}%.`
+              });
+            }
+          }, 700);
+        };
+      }
+    };
+
+    // ==================== 10: MENTAL ROTATION ====================
+    const rotationGame = {
+      shapes: [
+        [[0, 0], [0, 1], [0, 2], [1, 2], [2, 1]],
+        [[0, 1], [1, 0], [1, 1], [1, 2], [2, 2]],
+        [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]],
+        [[0, 0], [0, 1], [1, 1], [1, 2], [2, 2]]
+      ],
+      round: 1,
+      maxRounds: 5,
+      cards: [],
+      totalHits: 0,
+      totalMatches: 0,
+
+      rotatePts(pts, deg) {
+        return pts.map(([r, c]) => {
+          if (deg === 90) return [c, 2 - r];
+          if (deg === 180) return [2 - r, 2 - c];
+          if (deg === 270) return [2 - c, r];
+          return [r, c];
+        });
+      },
+
+      mirrorPts(pts) {
+        return pts.map(([r, c]) => [r, 2 - c]);
+      },
+
+      renderSvg(pts, color = '#38BDF8') {
+        const rects = pts.map(([r, c]) =>
+          `<rect x="${c * 20 + 4}" y="${r * 20 + 4}" width="18" height="18" rx="4" fill="${color}" />`
+        ).join('');
+        return `<svg width="66" height="66" viewBox="0 0 66 66">${rects}</svg>`;
+      },
+
+      start() {
+        this.round = 1;
+        this.totalHits = 0;
+        this.totalMatches = 0;
+        this.setupRound();
+      },
+
+      setupRound() {
+        const count = Number(document.getElementById('rot-count').value);
+        const matchTarget = count === 6 ? 2 : 3;
+        document.getElementById('rot-round').textContent = `Round: ${this.round} / ${this.maxRounds}`;
+
+        const base = this.shapes[(this.round - 1) % this.shapes.length];
+        document.getElementById('rot-reference').innerHTML = this.renderSvg(base, '#38BDF8');
+
+        const angles = [90, 180, 270];
+        this.cards = [];
+        for (let i = 0; i < matchTarget; i++) {
+          const deg = angles[i % angles.length];
+          this.cards.push({ pts: this.rotatePts(base, deg), isMatch: true, picked: false });
+        }
+        while (this.cards.length < count) {
+          const deg = angles[Math.floor(Math.random() * angles.length)];
+          this.cards.push({ pts: this.rotatePts(this.mirrorPts(base), deg), isMatch: false, picked: false });
+        }
+        this.cards.sort(() => Math.random() - 0.5);
+        this.totalMatches += matchTarget;
+
+        const grid = document.getElementById('rot-grid');
+        grid.innerHTML = this.cards.map((card, idx) => `
+          <button class="rot-card" id="rot-card-${idx}" onclick="rotationGame.pickCard(${idx})">
+            ${this.renderSvg(card.pts, '#E2E8F0')}
+          </button>
+        `).join('');
+      },
+
+      pickCard(idx) {
+        const card = this.cards[idx];
+        if (!card || card.picked) return;
+        card.picked = true;
+        const el = document.getElementById(`rot-card-${idx}`);
+        const qIdx = idx % 4;
+        const half = this.round <= 2 ? 1 : 2;
+
+        if (card.isMatch) {
+          el.classList.add('correct');
+          this.totalHits += 1;
+          app.recordQuadrant(qIdx, true, null, { half, structure: 'structured' });
+          app.playHit();
+        } else {
+          el.classList.add('wrong');
+          app.recordQuadrant(qIdx, false, null, { errorType: 'commission', half, structure: 'structured' });
+          app.playMiss();
+        }
+
+        const needed = this.cards.filter(c => c.isMatch).length;
+        const found = this.cards.filter(c => c.isMatch && c.picked).length;
+        if (found >= needed) {
+          setTimeout(() => {
+            if (this.round < this.maxRounds) {
+              this.round += 1;
+              this.setupRound();
+            } else {
+              const acc = Math.round((this.totalHits / this.totalMatches) * 100);
+              app.completeExercise({
+                exId: 'rotation',
+                moduleName: 'Mental Rotation',
+                acc,
+                avgRtMs: null,
+                durationSec: 22,
+                detail: `${this.totalHits}/${this.totalMatches} rotated matches`,
+                summaryText: `Completed 5 mental rotation rounds with ${acc}% form-constancy accuracy.`
+              });
+            }
+          }, 550);
+        }
+      }
+    };
+
+    // ==================== 11: VISUAL CLOSURE ====================
+    const closureGame = {
+      symbols: ['A', 'B', 'E', 'G', 'K', 'R', '3', '5', '8', '★', '♥', '▲'],
+      trial: 1,
+      maxTrials: 8,
+      currentSymbol: 'A',
+      hits: 0,
+
+      start() {
+        this.trial = 1;
+        this.hits = 0;
+        this.setupTrial();
+      },
+
+      setupTrial() {
+        document.getElementById('closure-round').textContent = `Trial: ${this.trial} / ${this.maxTrials}`;
+        const maskRatio = Number(document.getElementById('closure-mask').value);
+        const sym = this.symbols[Math.floor(Math.random() * this.symbols.length)];
+        this.currentSymbol = sym;
+
+        const canvas = document.getElementById('closure-canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#090D16';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#38BDF8';
+        ctx.font = 'bold 124px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(sym, canvas.width / 2, canvas.height / 2 + 6);
+
+        ctx.fillStyle = '#090D16';
+        const barCount = maskRatio > 0.45 ? 7 : 5;
+        const barHeight = (canvas.height * maskRatio) / barCount;
+        for (let i = 0; i < barCount; i++) {
+          const y = 18 + i * ((canvas.height - 36) / barCount);
+          ctx.fillRect(0, y, canvas.width, barHeight);
+        }
+
+        const distractors = this.symbols.filter(s => s !== sym).sort(() => Math.random() - 0.5).slice(0, 3);
+        const choices = [sym, ...distractors].sort(() => Math.random() - 0.5);
+
+        document.getElementById('closure-choices').innerHTML = choices.map((ch, idx) => `
+          <button class="btn-secondary" style="font-size:20px; min-height:54px;" onclick="closureGame.pick('${ch}', ${idx})">${ch}</button>
+        `).join('');
+      },
+
+      pick(choice, idx) {
+        const qIdx = idx % 4;
+        const half = this.trial <= 4 ? 1 : 2;
+        if (choice === this.currentSymbol) {
+          this.hits += 1;
+          app.recordQuadrant(qIdx, true, null, { half, structure: 'structured' });
+          app.playHit();
+        } else {
+          app.recordQuadrant(qIdx, false, null, { errorType: 'omission', half, structure: 'structured' });
+          app.playMiss();
+        }
+
+        if (this.trial < this.maxTrials) {
+          this.trial += 1;
+          this.setupTrial();
+        } else {
+          const acc = Math.round((this.hits / this.maxTrials) * 100);
+          app.completeExercise({
+            exId: 'closure',
+            moduleName: 'Visual Closure',
+            acc,
+            avgRtMs: null,
+            durationSec: 18,
+            detail: `${this.hits}/8 symbols completed`,
+            summaryText: `Identified ${this.hits} of 8 partially occluded symbols (${acc}% accuracy).`
+          });
+        }
+      }
+    };
+
+    // ==================== 12: SPOT THE DIFFERENCE ====================
+    const spotGame = {
+      icons: ['🌙', '☀️', '⚡', '🍀', '💎', '🔔', '🎈', '🧭', '🚀', '⚓'],
+      diffs: [],
+      foundCount: 0,
+      startTime: 0,
+      firstTapRecorded: false,
+
+      init() {
+        this.foundCount = 0;
+        this.startTime = Date.now();
+        this.firstTapRecorded = false;
+        document.getElementById('spot-found').textContent = 'Found: 0 / 4';
+
+        const baseGrid = Array.from({ length: 16 }, () => this.icons[Math.floor(Math.random() * this.icons.length)]);
+        const rightGrid = [...baseGrid];
+        const diffIndices = Array.from({ length: 16 }, (_, i) => i).sort(() => Math.random() - 0.5).slice(0, 4);
+
+        this.diffs = diffIndices.map(idx => {
+          const altPool = this.icons.filter(ic => ic !== baseGrid[idx]);
+          rightGrid[idx] = altPool[Math.floor(Math.random() * altPool.length)];
+          return { idx, found: false };
+        });
+
+        const renderPanel = (arr, side) => arr.map((ic, idx) => `
+          <button class="spot-cell" id="spot-${side}-${idx}" onclick="spotGame.tap(${idx}, '${side}')">${ic}</button>
+        `).join('');
+
+        document.getElementById('spot-left').innerHTML = renderPanel(baseGrid, 'L');
+        document.getElementById('spot-right').innerHTML = renderPanel(rightGrid, 'R');
+      },
+
+      tap(idx, side) {
+        const diff = this.diffs.find(d => d.idx === idx);
+        const r = Math.floor(idx / 4);
+        const qIdx = (r < 2 ? 0 : 2) + (side === 'L' ? 0 : 1);
+        const isFirst = !this.firstTapRecorded;
+        this.firstTapRecorded = true;
+        const half = this.foundCount < 2 ? 1 : 2;
+
+        if (diff && !diff.found) {
+          diff.found = true;
+          this.foundCount += 1;
+          document.getElementById(`spot-L-${idx}`).classList.add('found');
+          document.getElementById(`spot-R-${idx}`).classList.add('found');
+          app.recordQuadrant(qIdx, true, null, { isFirstTap: isFirst, half, structure: 'unstructured' });
+          app.playHit();
+          document.getElementById('spot-found').textContent = `Found: ${this.foundCount} / 4`;
+
+          if (this.foundCount >= 4) {
+            const dur = Math.max(1, Math.round((Date.now() - this.startTime) / 1000));
+            app.completeExercise({
+              exId: 'spot',
+              moduleName: 'Spot the Difference',
+              acc: 100,
+              avgRtMs: null,
+              durationSec: dur,
+              detail: `4 bilateral differences (${dur}s)`,
+              summaryText: `Located all 4 cross-midline differences between the Left and Right grids in ${dur}s.`
+            });
+          }
+        } else if (!diff) {
+          app.recordQuadrant(qIdx, false, null, { errorType: 'commission', isFirstTap: isFirst, half, structure: 'unstructured' });
+          app.playMiss();
+        }
+      }
+    };
+
+    window.onload = function () {
+      app.init();
+    };
+  </script>
+</body>
+</html>
